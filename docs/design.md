@@ -94,6 +94,8 @@ tuned = CompiledSimulationFactory(model, compiler=CompilerSpec(
 
 成熟接口有明确的对应关系。[CMake 的编译器变量](https://cmake.org/cmake/help/v3.31/variable/CMAKE_LANG_COMPILER.html)允许把编译器和必选参数一起配置，同一构建树不能随意切换编译器。[CC](https://cmake.org/cmake/help/v3.31/envvar/CC.html)参与首次配置。[CMake toolchain file](https://cmake.org/cmake/help/v3.31/variable/CMAKE_TOOLCHAIN_FILE.html)保存整套环境。[launcher](https://cmake.org/cmake/help/v3.31/prop_tgt/LANG_COMPILER_LAUNCHER.html)负责调用编译器，例如缓存或日志。传进程参数列表也与 [Meson 的 binaries 配置](https://mesonbuild.com/Machine-files.html#binaries)一致。
 
+在 Linux 上还做了[通过完整工厂的路径试验](../external_sdk.py)。把 GCC 和 Clang 链接到含中文与空格、未加入 PATH 的目录，分别传绝对路径和相对路径。另一组同时传 CMake 工具链文件、launcher、编译选项与链接选项。最后一组把 Zig 的可执行文件和整棵 lib 目录复制到 `开发工具 2026/Zig SDK/`，再传入 `(path, "cc")`。四组都验证了 CMake 实际选中的文件、绑定后的输出和独立批次校验值。[结果](../data/raw/remote/external-sdk.json)还包括显式缺失路径的拒绝。自带 Zig 使用常规工程，不能按已知 pip Zig 的受限构建规则估算时间。
+
 复杂配置还应该允许调用者为子进程传入受控的环境差量，处理 `INCLUDE`、`LIB`、`SDKROOT` 和独立 SDK 的搜索路径。实验已测进程环境和工具链文件，公开 `env` 字段仍是建议。启动构建的宿主程序决定这些选项，DSL 不能控制本机命令。对显式参数、`CC` 与环境工具链文件冲突，产品应在首次配置前给出来源和解决办法。不要修改进程级 `PATH`。
 
 ## CMake 如何管到底

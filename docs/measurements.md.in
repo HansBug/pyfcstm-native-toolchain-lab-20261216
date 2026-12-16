@@ -128,6 +128,10 @@ Alpine 覆盖原生层，未证明全量 Python 包可通过 pip 安装。[Z3 4.
 - Xcode 的分发程序不能随意改名。外部路径用实际 Clang 和带空格目录测试。GNU 路径另测 Homebrew GCC 15。Windows 移除 LLVM 的搜索路径后，CMake 还需要找到资源编译器，增加同目录 `CMAKE_PROGRAM_PATH` 后通过。
 - 旧版 Zig 在 [macOS 15 ARM64](https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49743495892/job/153237508238) 和 [Intel](https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49743495892) runner 链接 CPython `-bundle` 时崩溃，在 [macOS 26 SDK](https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49745436393/job/153243828068) 上还遇到 `_bzero` 等未定义符号。[更新版本的对照](../data/raw/apple/)用 Apple Clang 预制 Python 模块，分别使用 `0.16.0` 和 `0.17.1` 编译模型。两版都通过三种 macOS 配置，运行速度仍以各自实测为准。
 
+### 从 Python 工厂指定外置编译器
+
+[独立的 Linux x64 验证](../external_sdk.py)在含中文和空格的临时目录测试了 4 种配置。绝对路径 GCC 和相对路径 Clang 使用符号链接。工具链文件搭配 launcher、编译与链接选项，验证调用标记。Zig 使用独立复制的二进制及 lib 目录，固定参数为 `cc`。新位置均未加入 PATH。每组先确认实际选中的文件，再混用 `cycle` 和 `bind_step`，运行 64 例 × 128 拍。四次摘要均为 `8211238959441333656`。另传不存在的文件，收到 `FileNotFoundError`，未启用已安装的 Zig。[逐项记录](../data/raw/remote/external-sdk.json)包含各自一次构建的耗时，仅用于功能复现，不计入上述 110 次选择或性能达标数量。
+
 ### 安装体积
 
 {{wheels}}

@@ -59,6 +59,8 @@ report = factory.run_cases(seed=905041, cases=64, length=128)
 
 `Path` 来自 `pathlib`，`CompilerSpec` 来自 [toolchain.py](toolchain.py)。MSVC 需要正确配置 SDK、头文件和库。macOS 要看 CMake 识别的实际编译器。[方案设计](docs/design.md)说明了参数冲突、缓存失效和 API 的兼容边界。
 
+[外置 SDK 复现](external_sdk.py)在 Linux 上通过工厂验证中文、空格、相对路径、工具链文件和独立复制的 Zig。完成上述安装后，在已装 GCC 和 Clang 的 Linux 上运行 `python external_sdk.py`。[四组结果与错误路径](data/raw/remote/external-sdk.json)均可查阅。
+
 ![架构与生命周期](docs/figures/architecture.svg)
 
 ## 复核数据

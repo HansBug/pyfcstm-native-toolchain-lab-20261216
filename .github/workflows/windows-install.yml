@@ -1,0 +1,128 @@
+name: Windows installation with one MSVC environment
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Exact pyfcstm commit
+        required: true
+        type: string
+        default: '01aa8a60b2b8e0d40e5422ac7431e29339e7cb21'
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: HansBug/pyfcstm
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+          submodules: recursive
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Build both distributions from the same source
+        env:
+          TARGET: ${{ inputs.source }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          python -m pip install -U pip build setuptools wheel
+          python -m pip install -q -r requirements.txt
+          make build_info
+          python -m build --no-isolation --wheel --outdir staged .
+          python -m build --no-isolation --sdist --outdir staged native
+      - uses: actions/upload-artifact@v7
+        with:
+          name: drivers
+          path: staged/
+          retention-days: 7
+          if-no-files-found: error
+  windows:
+    needs: stage
+    timeout-minutes: 55
+    runs-on: windows-2022
+    env:
+      PYTHONUTF8: '1'
+      PYFCSTM_BENCH_COMMIT: ${{ inputs.source }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: HansBug/pyfcstm
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: drivers
+          path: staged
+      - uses: actions/setup-python@v7
+        id: cp37
+        with:
+          python-version: '3.7'
+      - uses: actions/setup-python@v7
+        id: cp38
+        with:
+          python-version: '3.8'
+      - uses: actions/setup-python@v7
+        id: cp39
+        with:
+          python-version: '3.9'
+      - uses: actions/setup-python@v7
+        id: cp310
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-python@v7
+        id: cp312
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-python@v7
+        id: cp313
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-python@v7
+        id: cp314
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-python@v7
+        id: cp311
+        with:
+          python-version: '3.11'
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Exercise staged wheels from independent interpreters
+        shell: bash
+        env:
+          PY37: ${{ steps.cp37.outputs.python-path }}
+          PY38: ${{ steps.cp38.outputs.python-path }}
+          PY39: ${{ steps.cp39.outputs.python-path }}
+          PY310: ${{ steps.cp310.outputs.python-path }}
+          PY311: ${{ steps.cp311.outputs.python-path }}
+          PY312: ${{ steps.cp312.outputs.python-path }}
+          PY313: ${{ steps.cp313.outputs.python-path }}
+          PY314: ${{ steps.cp314.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            # The developer shell already targets x64. In particular,
+            # setuptools on 3.7/3.8 must not call vcvarsall x86_amd64
+            # inside that initialized environment.
+            command -v cl.exe
+            test -n "$VSCMD_VER"
+            export DISTUTILS_USE_SDK=1 MSSdk=1
+          fi
+          python tools/build_compiled_wheels.py --output native-stage --benchmark host-comparison \
+            --source staged/pyfcstm_native-*.tar.gz --pure staged/pyfcstm-*.whl \
+            --python "$PY38" "$PY39" "$PY310" "$PY311" "$PY312" "$PY313" "$PY314" "$PY37"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-summary
+          path: |
+            host-comparison/*.csv
+            host-comparison/environment.json
+          retention-days: 7
+          if-no-files-found: warn

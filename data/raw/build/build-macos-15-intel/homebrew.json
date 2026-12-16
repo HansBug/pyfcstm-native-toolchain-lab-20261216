@@ -1,0 +1,101 @@
+{
+  "label": "homebrew",
+  "setup_ms": 6106.391,
+  "init_ms": 2158.018,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 2832.265,
+      "digest": "11433889654924897029",
+      "retained": 2233.155,
+      "pure": 2343.907,
+      "pure_total": 911,
+      "configure": 2298.451,
+      "fresh_build": 2315.897,
+      "fresh": 4614.348
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 2106.323,
+      "digest": "17594366112865121284",
+      "configure": 1879.79,
+      "fresh_build": 2279.369,
+      "fresh": 4159.159,
+      "retained": 2129.588,
+      "pure": 2064.961,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 2323.37,
+      "digest": "11433889654924897029",
+      "retained": 2179.863,
+      "pure": 2390.546,
+      "pure_total": 911,
+      "configure": 1887.282,
+      "fresh_build": 2181.805,
+      "fresh": 4069.0869999999995
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 2182.292,
+      "digest": "17594366112865121284",
+      "retained": 2763.57,
+      "configure": 1711.394,
+      "fresh_build": 2020.029,
+      "fresh": 3731.423,
+      "pure": 1980.993,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 2043.272,
+      "digest": "11433889654924897029",
+      "pure": 2842.828,
+      "pure_total": 911,
+      "retained": 2495.652,
+      "configure": 1718.44,
+      "fresh_build": 2232.121,
+      "fresh": 3950.561
+    }
+  ],
+  "selection": "explicit",
+  "compiler": "/usr/local/bin/gcc-15",
+  "arg1": "",
+  "id": "GNU",
+  "version": "15.3.0",
+  "frontend": "GNU",
+  "os": "Darwin",
+  "cpu": "x86_64",
+  "pointer": "8"
+}

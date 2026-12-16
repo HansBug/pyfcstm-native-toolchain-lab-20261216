@@ -1,0 +1,101 @@
+{
+  "label": "msvc",
+  "setup_ms": 4941.292,
+  "init_ms": 1103.403,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 467.716,
+      "digest": "11433889654924897029",
+      "retained": 647.246,
+      "pure": 787.337,
+      "pure_total": 911,
+      "configure": 956.928,
+      "fresh_build": 630.446,
+      "fresh": 1587.374
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 461.189,
+      "digest": "17594366112865121284",
+      "configure": 936.233,
+      "fresh_build": 645.223,
+      "fresh": 1581.456,
+      "retained": 646.687,
+      "pure": 776.128,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 476.997,
+      "digest": "11433889654924897029",
+      "retained": 641.015,
+      "pure": 787.782,
+      "pure_total": 911,
+      "configure": 941.317,
+      "fresh_build": 634.298,
+      "fresh": 1575.615
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 461.17,
+      "digest": "17594366112865121284",
+      "retained": 619.413,
+      "configure": 904.997,
+      "fresh_build": 635.303,
+      "fresh": 1540.3,
+      "pure": 743.919,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 468.508,
+      "digest": "11433889654924897029",
+      "pure": 740.418,
+      "pure_total": 911,
+      "retained": 612.811,
+      "configure": 898.865,
+      "fresh_build": 634.403,
+      "fresh": 1533.268
+    }
+  ],
+  "selection": "explicit",
+  "compiler": "C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/HostARM64/ARM64/cl.EXE",
+  "arg1": "",
+  "id": "MSVC",
+  "version": "19.52.37029.0",
+  "frontend": "MSVC",
+  "os": "Windows",
+  "cpu": "ARM64",
+  "pointer": "8"
+}

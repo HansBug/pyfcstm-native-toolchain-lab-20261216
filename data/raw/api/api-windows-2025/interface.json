@@ -1,0 +1,112 @@
+{
+  "steps": 4096,
+  "ordinary": 2048,
+  "bound": 2048,
+  "hot_starts": 256,
+  "positions": [
+    "Controller.Idle",
+    "Controller.Running{Safety: Watching, Motion: Off}",
+    "Controller.Running{Safety: Watching, Motion: On}"
+  ],
+  "unsupported_or_invalid": [
+    [
+      "trace",
+      "NotImplementedError"
+    ],
+    [
+      "diagnostics",
+      "NotImplementedError"
+    ],
+    [
+      "bad_event",
+      "SimulationRuntimeEventError"
+    ],
+    [
+      "two_kinds",
+      "NotImplementedError"
+    ],
+    [
+      "boolean",
+      "TypeError"
+    ],
+    [
+      "bad_binary",
+      "ValueError"
+    ],
+    [
+      "too_wide",
+      "OverflowError"
+    ],
+    [
+      "missing_field",
+      "TypeError"
+    ],
+    [
+      "unlimited_history",
+      "NotImplementedError"
+    ],
+    [
+      "same_name_foreign_event",
+      "SimulationRuntimeEventError"
+    ]
+  ],
+  "event_forms_checked": [
+    "root_path",
+    "relative_path",
+    "owned_event"
+  ],
+  "parent_unchanged": true,
+  "common_methods": [
+    "configuration",
+    "control_variables",
+    "current_state",
+    "cycle",
+    "error_info",
+    "input_source_error",
+    "is_ended",
+    "is_error_state",
+    "last_inputs",
+    "outputs",
+    "parameters"
+  ],
+  "continuity": {
+    "steps_before": 2048,
+    "steps_after": 2048,
+    "cases": {
+      "seed": 905041,
+      "cases": 64,
+      "length": 128,
+      "digest": "8211238959441333656"
+    }
+  },
+  "times_ns": {
+    "cycle_python": [
+      126465.72265625,
+      130353.5400390625,
+      129677.9296875
+    ],
+    "cycle_compiled": [
+      7693.7255859375,
+      7765.41748046875,
+      7753.1494140625
+    ],
+    "bound": [
+      168.408203125,
+      178.7109375,
+      199.6337890625
+    ]
+  },
+  "build": {
+    "configure_ms": 1411.569,
+    "build_ms": 1220.518,
+    "selection": "system-auto",
+    "compiler": "C:/mingw64/bin/cc.exe",
+    "arg1": "",
+    "id": "GNU",
+    "version": "15.2.0",
+    "frontend": "GNU",
+    "os": "Windows",
+    "cpu": "AMD64",
+    "pointer": "8"
+  }
+}

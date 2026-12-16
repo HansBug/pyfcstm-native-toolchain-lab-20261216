@@ -1,0 +1,101 @@
+{
+  "label": "auto",
+  "setup_ms": 6573.258,
+  "init_ms": 2110.964,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 1144.993,
+      "digest": "11433889654924897029",
+      "retained": 1213.948,
+      "pure": 1584.713,
+      "pure_total": 911,
+      "configure": 1469.07,
+      "fresh_build": 1182.904,
+      "fresh": 2651.974
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 1136.861,
+      "digest": "17594366112865121284",
+      "configure": 1469.618,
+      "fresh_build": 1187.899,
+      "fresh": 2657.517,
+      "retained": 1175.571,
+      "pure": 1565.551,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 1136.288,
+      "digest": "11433889654924897029",
+      "retained": 1180.412,
+      "pure": 1563.304,
+      "pure_total": 911,
+      "configure": 1481.331,
+      "fresh_build": 1177.806,
+      "fresh": 2659.1369999999997
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 1136.526,
+      "digest": "17594366112865121284",
+      "retained": 1173.199,
+      "configure": 1476.236,
+      "fresh_build": 1175.141,
+      "fresh": 2651.3770000000004,
+      "pure": 1559.837,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 1130.691,
+      "digest": "11433889654924897029",
+      "pure": 1602.339,
+      "pure_total": 911,
+      "retained": 1203.167,
+      "configure": 1477.171,
+      "fresh_build": 1190.776,
+      "fresh": 2667.947
+    }
+  ],
+  "selection": "system-auto",
+  "compiler": "C:/mingw64/bin/cc.exe",
+  "arg1": "",
+  "id": "GNU",
+  "version": "15.2.0",
+  "frontend": "GNU",
+  "os": "Windows",
+  "cpu": "AMD64",
+  "pointer": "8"
+}

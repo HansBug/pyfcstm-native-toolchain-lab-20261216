@@ -1,0 +1,161 @@
+{
+  "label": "auto",
+  "trials": [
+    {
+      "index": 0,
+      "variant": "swapped",
+      "order": [
+        "model",
+        "generated",
+        "direct",
+        "single"
+      ],
+      "model": 1547.268,
+      "digest": "11433889654924897029",
+      "generated": 1386.345,
+      "direct": 1360.111,
+      "single": 1447.666,
+      "markers": {
+        "model": 1000,
+        "generated": 1001,
+        "direct": 1002,
+        "single": 1003
+      }
+    },
+    {
+      "index": 1,
+      "variant": "model",
+      "order": [
+        "model",
+        "single",
+        "direct",
+        "generated"
+      ],
+      "model": 1474.039,
+      "digest": "17594366112865121284",
+      "single": 1585.915,
+      "direct": 1401.93,
+      "generated": 1379.43,
+      "markers": {
+        "model": 2000,
+        "single": 2001,
+        "direct": 2002,
+        "generated": 2003
+      }
+    },
+    {
+      "index": 2,
+      "variant": "swapped",
+      "order": [
+        "single",
+        "generated",
+        "direct",
+        "model"
+      ],
+      "single": 1388.977,
+      "digest": "11433889654924897029",
+      "generated": 1399.015,
+      "direct": 1370.307,
+      "model": 1425.126,
+      "markers": {
+        "single": 3000,
+        "generated": 3001,
+        "direct": 3002,
+        "model": 3003
+      }
+    },
+    {
+      "index": 3,
+      "variant": "model",
+      "order": [
+        "single",
+        "model",
+        "direct",
+        "generated"
+      ],
+      "single": 1407.388,
+      "digest": "17594366112865121284",
+      "model": 1424.666,
+      "direct": 1368.38,
+      "generated": 1364.692,
+      "markers": {
+        "single": 4000,
+        "model": 4001,
+        "direct": 4002,
+        "generated": 4003
+      }
+    },
+    {
+      "index": 4,
+      "variant": "swapped",
+      "order": [
+        "single",
+        "model",
+        "direct",
+        "generated"
+      ],
+      "single": 1385.613,
+      "digest": "11433889654924897029",
+      "model": 1424.137,
+      "direct": 1367.972,
+      "generated": 1376.407,
+      "markers": {
+        "single": 5000,
+        "model": 5001,
+        "direct": 5002,
+        "generated": 5003
+      }
+    },
+    {
+      "index": 5,
+      "variant": "model",
+      "order": [
+        "generated",
+        "direct",
+        "model",
+        "single"
+      ],
+      "generated": 1402.069,
+      "digest": "17594366112865121284",
+      "direct": 1359.499,
+      "model": 1396.751,
+      "single": 1398.289,
+      "markers": {
+        "generated": 6000,
+        "direct": 6001,
+        "model": 6002,
+        "single": 6003
+      }
+    },
+    {
+      "index": 6,
+      "variant": "swapped",
+      "order": [
+        "generated",
+        "model",
+        "direct",
+        "single"
+      ],
+      "generated": 1381.086,
+      "digest": "11433889654924897029",
+      "model": 1416.461,
+      "direct": 1378.989,
+      "single": 1412.187,
+      "markers": {
+        "generated": 7000,
+        "model": 7001,
+        "direct": 7002,
+        "single": 7003
+      }
+    }
+  ],
+  "selection": "system-auto",
+  "compiler": "C:/mingw64/bin/cc.exe",
+  "arg1": "",
+  "id": "GNU",
+  "version": "14.2.0",
+  "frontend": "GNU",
+  "os": "Windows",
+  "cpu": "AMD64",
+  "pointer": "8"
+}

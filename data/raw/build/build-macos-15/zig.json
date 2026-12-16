@@ -1,0 +1,101 @@
+{
+  "label": "zig",
+  "setup_ms": 6147.93,
+  "init_ms": 1143.586,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 718.662,
+      "digest": "11433889654924897029",
+      "retained": 1080.343,
+      "pure": 1059.407,
+      "pure_total": 911,
+      "configure": 608.96,
+      "fresh_build": 958.397,
+      "fresh": 1567.357
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 786.506,
+      "digest": "17594366112865121284",
+      "configure": 492.612,
+      "fresh_build": 960.478,
+      "fresh": 1453.09,
+      "retained": 959.334,
+      "pure": 737.915,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 1037.88,
+      "digest": "11433889654924897029",
+      "retained": 1429.554,
+      "pure": 993.851,
+      "pure_total": 911,
+      "configure": 508.118,
+      "fresh_build": 642.413,
+      "fresh": 1150.531
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 769.419,
+      "digest": "17594366112865121284",
+      "retained": 796.322,
+      "configure": 394.938,
+      "fresh_build": 838.394,
+      "fresh": 1233.3319999999999,
+      "pure": 833.831,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 591.058,
+      "digest": "11433889654924897029",
+      "pure": 800.266,
+      "pure_total": 911,
+      "retained": 690.529,
+      "configure": 404.907,
+      "fresh_build": 713.891,
+      "fresh": 1118.798
+    }
+  ],
+  "selection": "explicit-zig",
+  "compiler": "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/ziglang/zig",
+  "arg1": "cc",
+  "id": "Clang",
+  "version": "20.1.2",
+  "frontend": "GNU",
+  "os": "Darwin",
+  "cpu": "arm64",
+  "pointer": "8"
+}

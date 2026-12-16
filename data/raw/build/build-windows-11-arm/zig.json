@@ -1,0 +1,101 @@
+{
+  "label": "zig",
+  "setup_ms": 39396.027,
+  "init_ms": 1410.448,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 854.802,
+      "digest": "11433889654924897029",
+      "retained": 1062.275,
+      "pure": 1097.691,
+      "pure_total": 911,
+      "configure": 1035.849,
+      "fresh_build": 994.328,
+      "fresh": 2030.177
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 870.608,
+      "digest": "17594366112865121284",
+      "configure": 1062.438,
+      "fresh_build": 1002.278,
+      "fresh": 2064.7160000000003,
+      "retained": 991.91,
+      "pure": 1088.315,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 858.677,
+      "digest": "11433889654924897029",
+      "retained": 1006.392,
+      "pure": 1104.773,
+      "pure_total": 911,
+      "configure": 1050.177,
+      "fresh_build": 1046.052,
+      "fresh": 2096.229
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 890.936,
+      "digest": "17594366112865121284",
+      "retained": 1012.49,
+      "configure": 1081.31,
+      "fresh_build": 1042.979,
+      "fresh": 2124.2889999999998,
+      "pure": 1142.116,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 872.814,
+      "digest": "11433889654924897029",
+      "pure": 1062.953,
+      "pure_total": 911,
+      "retained": 998.986,
+      "configure": 1080.276,
+      "fresh_build": 1029.782,
+      "fresh": 2110.058
+    }
+  ],
+  "selection": "explicit-zig",
+  "compiler": "C:/hostedtoolcache/windows/Python/3.12.10/arm64/Lib/site-packages/ziglang/zig.exe",
+  "arg1": "cc",
+  "id": "Clang",
+  "version": "20.1.2",
+  "frontend": "GNU",
+  "os": "Windows",
+  "cpu": "ARM64",
+  "pointer": "8"
+}

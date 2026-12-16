@@ -1,0 +1,161 @@
+{
+  "label": "auto",
+  "trials": [
+    {
+      "index": 0,
+      "variant": "swapped",
+      "order": [
+        "model",
+        "generated",
+        "direct",
+        "single"
+      ],
+      "model": 925.532,
+      "digest": "11433889654924897029",
+      "generated": 838.079,
+      "direct": 823.382,
+      "single": 1123.379,
+      "markers": {
+        "model": 1000,
+        "generated": 1001,
+        "direct": 1002,
+        "single": 1003
+      }
+    },
+    {
+      "index": 1,
+      "variant": "model",
+      "order": [
+        "model",
+        "single",
+        "direct",
+        "generated"
+      ],
+      "model": 1208.064,
+      "digest": "17594366112865121284",
+      "single": 847.819,
+      "direct": 720.826,
+      "generated": 767.495,
+      "markers": {
+        "model": 2000,
+        "single": 2001,
+        "direct": 2002,
+        "generated": 2003
+      }
+    },
+    {
+      "index": 2,
+      "variant": "swapped",
+      "order": [
+        "single",
+        "generated",
+        "direct",
+        "model"
+      ],
+      "single": 784.257,
+      "digest": "11433889654924897029",
+      "generated": 733.311,
+      "direct": 720.279,
+      "model": 804.808,
+      "markers": {
+        "single": 3000,
+        "generated": 3001,
+        "direct": 3002,
+        "model": 3003
+      }
+    },
+    {
+      "index": 3,
+      "variant": "model",
+      "order": [
+        "single",
+        "model",
+        "direct",
+        "generated"
+      ],
+      "single": 800.736,
+      "digest": "17594366112865121284",
+      "model": 1113.522,
+      "direct": 763.726,
+      "generated": 1161.291,
+      "markers": {
+        "single": 4000,
+        "model": 4001,
+        "direct": 4002,
+        "generated": 4003
+      }
+    },
+    {
+      "index": 4,
+      "variant": "swapped",
+      "order": [
+        "single",
+        "model",
+        "direct",
+        "generated"
+      ],
+      "single": 1318.199,
+      "digest": "11433889654924897029",
+      "model": 832.694,
+      "direct": 769.27,
+      "generated": 725.283,
+      "markers": {
+        "single": 5000,
+        "model": 5001,
+        "direct": 5002,
+        "generated": 5003
+      }
+    },
+    {
+      "index": 5,
+      "variant": "model",
+      "order": [
+        "generated",
+        "direct",
+        "model",
+        "single"
+      ],
+      "generated": 844.768,
+      "digest": "17594366112865121284",
+      "direct": 961.667,
+      "model": 1132.031,
+      "single": 966.205,
+      "markers": {
+        "generated": 6000,
+        "direct": 6001,
+        "model": 6002,
+        "single": 6003
+      }
+    },
+    {
+      "index": 6,
+      "variant": "swapped",
+      "order": [
+        "generated",
+        "model",
+        "direct",
+        "single"
+      ],
+      "generated": 766.184,
+      "digest": "11433889654924897029",
+      "model": 815.209,
+      "direct": 739.865,
+      "single": 822.275,
+      "markers": {
+        "generated": 7000,
+        "model": 7001,
+        "direct": 7002,
+        "single": 7003
+      }
+    }
+  ],
+  "selection": "system-auto",
+  "compiler": "/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/cc",
+  "arg1": "",
+  "id": "AppleClang",
+  "version": "17.0.0.17000013",
+  "frontend": "GNU",
+  "os": "Darwin",
+  "cpu": "x86_64",
+  "pointer": "8"
+}

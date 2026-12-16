@@ -1,0 +1,183 @@
+{
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "machine": "ARM64",
+  "runner": "20261207.238.1",
+  "label": "auto",
+  "configure_ms": 7842.723,
+  "selection": "system-auto",
+  "compiler": "C:/mingw64/bin/cc.exe",
+  "arg1": "",
+  "id": "GNU",
+  "version": "14.2.0",
+  "frontend": "GNU",
+  "os": "Windows",
+  "cpu": "AMD64",
+  "pointer": "8",
+  "build_ms": 5503.472,
+  "pure_ms": 5832.293,
+  "bridge_configure_ms": 4837.288,
+  "bridge_compiler": {
+    "selection": "system-auto",
+    "compiler": "C:/mingw64/bin/cc.exe",
+    "arg1": "",
+    "id": "GNU",
+    "version": "14.2.0",
+    "frontend": "GNU",
+    "os": "Windows",
+    "cpu": "AMD64",
+    "pointer": "8"
+  },
+  "bridge_build_ms": 3827.248,
+  "trace": "047bea3020e967c99a5c553a448106c4847bb1a96c81fd200ca7a474dec9beac",
+  "steps": 1048576,
+  "trials": [
+    {
+      "seed": 905041,
+      "order": [
+        "binding",
+        "batch_reset",
+        "reusable",
+        "pure",
+        "pure_reset",
+        "batch"
+      ],
+      "binding": 431.3276,
+      "batch_reset": 200.137,
+      "reusable": 431.869,
+      "pure": 156.1501,
+      "pure_reset": 183.6446,
+      "batch": 166.6778,
+      "totals": {
+        "0": 126466,
+        "128": 162560
+      }
+    },
+    {
+      "seed": 905042,
+      "order": [
+        "batch",
+        "binding",
+        "pure",
+        "pure_reset",
+        "reusable",
+        "batch_reset"
+      ],
+      "batch": 176.7022,
+      "binding": 442.2511,
+      "pure": 165.5531,
+      "pure_reset": 189.3821,
+      "reusable": 445.2115,
+      "batch_reset": 201.4426,
+      "totals": {
+        "0": 147456,
+        "128": 176128
+      }
+    },
+    {
+      "seed": 905043,
+      "order": [
+        "batch",
+        "pure",
+        "pure_reset",
+        "batch_reset",
+        "reusable",
+        "binding"
+      ],
+      "batch": 181.0411,
+      "pure": 169.424,
+      "pure_reset": 186.1371,
+      "batch_reset": 199.0463,
+      "reusable": 447.0112,
+      "binding": 448.2911,
+      "totals": {
+        "0": 141824,
+        "128": 161536
+      }
+    },
+    {
+      "seed": 905044,
+      "order": [
+        "pure",
+        "batch_reset",
+        "pure_reset",
+        "binding",
+        "reusable",
+        "batch"
+      ],
+      "pure": 186.4719,
+      "batch_reset": 213.1709,
+      "pure_reset": 200.1571,
+      "binding": 463.2865,
+      "reusable": 474.5231,
+      "batch": 199.998,
+      "totals": {
+        "0": 186113,
+        "128": 198912
+      }
+    },
+    {
+      "seed": 905045,
+      "order": [
+        "binding",
+        "pure",
+        "batch_reset",
+        "pure_reset",
+        "batch",
+        "reusable"
+      ],
+      "binding": 446.4266,
+      "pure": 173.743,
+      "batch_reset": 202.2651,
+      "pure_reset": 190.8277,
+      "batch": 180.2369,
+      "reusable": 451.2802,
+      "totals": {
+        "0": 160512,
+        "128": 184576
+      }
+    },
+    {
+      "seed": 905046,
+      "order": [
+        "pure_reset",
+        "pure",
+        "binding",
+        "batch",
+        "reusable",
+        "batch_reset"
+      ],
+      "pure_reset": 213.9363,
+      "pure": 193.4251,
+      "binding": 474.6824,
+      "batch": 195.6594,
+      "reusable": 468.5346,
+      "batch_reset": 210.8521,
+      "totals": {
+        "128": 166912,
+        "0": 158206
+      }
+    },
+    {
+      "seed": 905047,
+      "order": [
+        "binding",
+        "pure_reset",
+        "batch",
+        "reusable",
+        "batch_reset",
+        "pure"
+      ],
+      "binding": 447.9458,
+      "pure_reset": 187.187,
+      "batch": 181.4764,
+      "reusable": 444.486,
+      "batch_reset": 199.285,
+      "pure": 170.2287,
+      "totals": {
+        "0": 157186,
+        "128": 173056
+      }
+    }
+  ]
+}

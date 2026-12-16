@@ -1,0 +1,101 @@
+{
+  "label": "auto",
+  "setup_ms": 1699.521,
+  "init_ms": 1164.047,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 723.267,
+      "digest": "11433889654924897029",
+      "retained": 728.037,
+      "pure": 677.413,
+      "pure_total": 911,
+      "configure": 183.524,
+      "fresh_build": 723.765,
+      "fresh": 907.289
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 725.592,
+      "digest": "17594366112865121284",
+      "configure": 183.676,
+      "fresh_build": 732.931,
+      "fresh": 916.607,
+      "retained": 729.587,
+      "pure": 677.554,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 727.704,
+      "digest": "11433889654924897029",
+      "retained": 725.346,
+      "pure": 684.062,
+      "pure_total": 911,
+      "configure": 182.414,
+      "fresh_build": 736.021,
+      "fresh": 918.435
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 727.812,
+      "digest": "17594366112865121284",
+      "retained": 739.8,
+      "configure": 186.968,
+      "fresh_build": 733.011,
+      "fresh": 919.9789999999999,
+      "pure": 686.246,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 729.19,
+      "digest": "11433889654924897029",
+      "pure": 688.673,
+      "pure_total": 911,
+      "retained": 735.012,
+      "configure": 185.294,
+      "fresh_build": 734.788,
+      "fresh": 920.082
+    }
+  ],
+  "selection": "system-auto",
+  "compiler": "/usr/bin/cc",
+  "arg1": "",
+  "id": "GNU",
+  "version": "13.3.0",
+  "frontend": "GNU",
+  "os": "Linux",
+  "cpu": "x86_64",
+  "pointer": "8"
+}

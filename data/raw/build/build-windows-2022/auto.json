@@ -1,0 +1,101 @@
+{
+  "label": "auto",
+  "setup_ms": 5142.373,
+  "init_ms": 2180.373,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 1120.772,
+      "digest": "11433889654924897029",
+      "retained": 1100.614,
+      "pure": 1460.007,
+      "pure_total": 911,
+      "configure": 1737.267,
+      "fresh_build": 1059.664,
+      "fresh": 2796.931
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 1024.364,
+      "digest": "17594366112865121284",
+      "configure": 1690.219,
+      "fresh_build": 1063.273,
+      "fresh": 2753.492,
+      "retained": 1086.941,
+      "pure": 1384.923,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 991.598,
+      "digest": "11433889654924897029",
+      "retained": 1037.457,
+      "pure": 1460.968,
+      "pure_total": 911,
+      "configure": 1634.664,
+      "fresh_build": 1076.087,
+      "fresh": 2710.751
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 1046.663,
+      "digest": "17594366112865121284",
+      "retained": 1091.384,
+      "configure": 1744.459,
+      "fresh_build": 1085.711,
+      "fresh": 2830.17,
+      "pure": 1444.306,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 1043.267,
+      "digest": "11433889654924897029",
+      "pure": 1444.36,
+      "pure_total": 911,
+      "retained": 1085.161,
+      "configure": 1698.87,
+      "fresh_build": 1112.27,
+      "fresh": 2811.14
+    }
+  ],
+  "selection": "system-auto",
+  "compiler": "C:/mingw64/bin/cc.exe",
+  "arg1": "",
+  "id": "GNU",
+  "version": "14.2.0",
+  "frontend": "GNU",
+  "os": "Windows",
+  "cpu": "AMD64",
+  "pointer": "8"
+}

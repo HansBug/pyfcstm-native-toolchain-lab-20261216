@@ -1,0 +1,1129 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>pyfcstm · 现场编译仿真实验</title><style>*{box-sizing:border-box}
+@page{size:A4;margin:0}
+html,body{padding:0;margin:0}
+body{background:#e8eef1;color:#122b43;font:14.2px/1.54 "Noto Sans CJK SC","PingFang SC",sans-serif; font-variant-numeric:tabular-nums;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{background:white;width:210mm;height:297mm;padding:13.6mm 13.3mm 13mm;margin:0 auto;position:relative;break-after:page}
+.page:last-child{break-after:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;font-size:11.6px;letter-spacing:.5px;color:#54687a}
+header{margin-bottom:19px;padding-bottom:10px;border-bottom:1px solid #cfdae1}
+header b{color:#00776e;font-weight:720;letter-spacing:1.05px}
+header b::before{content:'';width:11px;height:11px;display:inline-block;background:#00776e;margin-right:8px}
+footer{border-top:1px solid #cfdae1;position:absolute;bottom:9mm;left:13.3mm;right:13.3mm;padding-top:9px;font-size:11.4px}
+footer b{font-weight:700;color:#163950}
+footer a{color:#00776e}
+.page h1{font-weight:760;font-size:28px;letter-spacing:.2px;line-height:1.27;margin:0 0 12px;color:#102a44}
+.p1 h1{font-size:33px;line-height:1.26}
+h2{font-weight:700;font-size:18px;line-height:1.4;color:#00776e;margin:18px 0 8px}
+p{margin:7px 0 10px}
+strong{font-weight:705;color:#142d45}
+a{color:#244f8f;text-underline-offset:2px;text-decoration:none}
+p a{text-decoration:underline}
+figure{margin:15px 0 13px}
+figure svg{width:100%;height:auto;display:block}
+table{width:100%;font-size:12px;line-height:1.34;border-collapse:collapse;margin:9px 0 11px;text-align:left}
+thead{color:#fff;background:#16364e}
+th,td{padding:6.3px 7px;border-bottom:1px solid #d7e1e8}
+th{font-weight:560;white-space:nowrap}
+tbody tr:nth-child(even){background:#f2f6f9}
+td:first-child{font-weight:620}
+table a{color:#23538e}
+td{white-space:nowrap}
+.p2 td,.p3 td,.p8 td,.p9 td{white-space:normal}
+.p5 td{padding:8.5px 10px}
+.p4 table,.p6 table,.p7 table{font-size:11.6px}
+.p4 th,.p4 td,.p6 th,.p6 td{padding:5.3px 5px}
+.p7 td,.p7 th{padding:5.5px 6px}
+pre{background:#102e43;color:#eef5fa;border-radius:8px;padding:13px 16px;margin:14px 0;line-height:1.48}
+code{font:12.7px "DejaVu Sans Mono",monospace;color:#143959;background:#edf2f5;border-radius:4px;padding:1px 4px}
+pre code{color:inherit;background:none;line-height:1.5;padding:0}
+small{font-size:12px;color:#536a7e}
+blockquote{margin:12px 0 9px;background:#e8f4f1;border-left:4px solid #00776e;color:#11384a;padding:10px 15px;font-size:13.8px}
+blockquote p{margin:0}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:17px 0}
+.card{padding:14px 14px 13px;background:#f0f5f8;border-radius:8px;color:#455d76;font-size:12px}
+.card strong{display:block;font-size:24px;margin-bottom:3px;color:#00776e}
+.card:last-child strong{color:#ad5517}
+ul,ol{padding-left:1.4em;margin:6px 0 0}
+li{margin-bottom:5px}
+.p8 td{font-size:13px;padding:8px}
+@media screen{.page{margin:18px auto;box-shadow:0 6px 28px rgba(19,54,76,.1)}}
+.p4 th,.p4 td{padding:4.35px 5px}.p4 h2{margin-top:12px}.p4 p{margin-bottom:7px}.p7 td,.p7 th{padding:5.4px 6px}.p7 h2{margin-top:14px}.p1 table td{text-align:left}.p8 td{white-space:nowrap}
+</style><body>
+<section class="page p1"><header><b>PYFCSTM　/　NATIVE SIMULATION</b><span>结论　·　2026-12-16</span></header><main><h1>现场编译仿真，值得怎么做</h1>
+<p>把 <code>CompiledSimulationFactory</code> 做成保证原生执行的独立入口。用户按需选择编译器，在同一工厂上反复创建实例。保留原 Python 仿真器用于回放，两者共享单步契约。</p>
+<div class="cards"><div class="card"><strong>95.6%–103.5%</strong>逐拍交互相对专用 CPython 绑定</div><div class="card"><strong>96.0%–99.9%</strong>随机批量相对原生纯 C</div><div class="card"><strong>41–57 秒</strong>Windows 空缓存，常规 Zig 构建</div></div>
+
+<figure><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="726" viewBox="0 0 1200 726" role="img">
+<title>默认工具链的相对吞吐</title><desc>两轮合计，每个平台 18 组配对。点为累计吞吐百分比，短线为逐组比值的中位数。虚线是参照速度的 100%。</desc>
+<style>text{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums} .code{font-family:"DejaVu Sans Mono",Consolas,monospace}</style>
+<defs><marker id="marker-0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 10,5 0,10z" fill="#57728a"/></marker></defs>
+<rect x="0" y="0" width="1200" height="726" rx="0" fill="#fff" stroke="none"/>
+<rect x="0" y="0" width="10" height="726" rx="0" fill="#00776e" stroke="none"/>
+<text x="39" y="39" font-size="17" font-weight="700" fill="#00776e" text-anchor="start">02    /    RUNTIME</text>
+<text x="38" y="87" font-size="34" font-weight="730" fill="#112a43" text-anchor="start">默认工具链的相对吞吐</text>
+<text x="39" y="123" font-size="18" font-weight="500" fill="#435975" text-anchor="start">两轮合计，每个平台 18 组配对。点为累计吞吐百分比，短线为逐组比值的中位数。虚线是参照速度的 100%。</text>
+<rect x="32" y="223" width="1130" height="46" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="44" y="253" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Ubuntu 22.04 x64</text>
+<text x="44" y="301" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Ubuntu 24.04 x64</text>
+<rect x="32" y="319" width="1130" height="46" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="44" y="349" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Ubuntu 24.04 ARM64</text>
+<text x="44" y="397" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">macOS 15 ARM64</text>
+<rect x="32" y="415" width="1130" height="46" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="44" y="445" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">macOS 15 Intel</text>
+<text x="44" y="493" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">macOS 26 ARM64</text>
+<rect x="32" y="511" width="1130" height="46" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="44" y="541" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Windows 2022 x64</text>
+<text x="44" y="589" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Windows 2025 x64</text>
+<rect x="32" y="607" width="1130" height="46" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="44" y="637" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Windows 11 ARM64</text>
+<text x="285" y="170" font-size="22" font-weight="700" fill="#295dad" text-anchor="start">逐拍交互</text>
+<text x="285" y="201" font-size="16" font-weight="500" fill="#435975" text-anchor="start">参照为专用 CPython 绑定</text>
+<path d="M405,220 L405,657" stroke="#7a8fa1" stroke-width="1.6" fill="none" stroke-dasharray="4 5"/>
+<path d="M305,246 L485,246" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,246 L397.2021,246" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="397.2021" cy="246" r="7.5" fill="#295dad"/>
+<path d="M402.9221,235 L402.9221,257" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="253" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">99.2%</text>
+<path d="M305,294 L485,294" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,294 L391.84659999999997,294" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="391.84659999999997" cy="294" r="7.5" fill="#295dad"/>
+<path d="M399.73259999999993,283 L399.73259999999993,305" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="301" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.7%</text>
+<path d="M305,342 L485,342" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,342 L417.5754999999999,342" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="417.5754999999999" cy="342" r="7.5" fill="#295dad"/>
+<path d="M417.76470000000006,331 L417.76470000000006,353" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="349" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">101.3%</text>
+<path d="M305,390 L485,390" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,390 L393.88980000000004,390" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="393.88980000000004" cy="390" r="7.5" fill="#295dad"/>
+<path d="M402.63630000000006,379 L402.63630000000006,401" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="397" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.9%</text>
+<path d="M305,438 L485,438" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,438 L387.44500000000005,438" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="387.44500000000005" cy="438" r="7.5" fill="#295dad"/>
+<path d="M401.8826,427 L401.8826,449" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="445" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.2%</text>
+<path d="M305,486 L485,486" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,486 L360.60779999999994,486" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="360.60779999999994" cy="486" r="7.5" fill="#295dad"/>
+<path d="M374.99260000000004,475 L374.99260000000004,497" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="493" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">95.6%</text>
+<path d="M305,534 L485,534" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,534 L440.4662000000001,534" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="440.4662000000001" cy="534" r="7.5" fill="#295dad"/>
+<path d="M426.379,523 L426.379,545" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="541" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">103.5%</text>
+<path d="M305,582 L485,582" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,582 L388.241,582" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="388.241" cy="582" r="7.5" fill="#295dad"/>
+<path d="M387.90909999999997,571 L387.90909999999997,593" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="589" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.3%</text>
+<path d="M305,630 L485,630" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,630 L404.28120000000007,630" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="404.28120000000007" cy="630" r="7.5" fill="#295dad"/>
+<path d="M404.2882,619 L404.2882,641" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="637" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">99.9%</text>
+<text x="305" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">90%</text>
+<text x="405" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">100%</text>
+<text x="485" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">108%</text>
+<text x="588" y="170" font-size="22" font-weight="700" fill="#00776e" text-anchor="start">连续反馈批处理</text>
+<text x="588" y="201" font-size="16" font-weight="500" fill="#435975" text-anchor="start">参照为独立纯 C</text>
+<path d="M708,220 L708,657" stroke="#7a8fa1" stroke-width="1.6" fill="none" stroke-dasharray="4 5"/>
+<path d="M608,246 L788,246" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,246 L645.3068000000001,246" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="645.3068000000001" cy="246" r="7.5" fill="#00776e"/>
+<path d="M648.5073,235 L648.5073,257" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="253" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">93.7%</text>
+<path d="M608,294 L788,294" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,294 L691.1414,294" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="691.1414" cy="294" r="7.5" fill="#00776e"/>
+<path d="M687.9926,283 L687.9926,305" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="301" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.3%</text>
+<path d="M608,342 L788,342" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,342 L640.4209999999999,342" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="640.4209999999999" cy="342" r="7.5" fill="#00776e"/>
+<path d="M639.8759,331 L639.8759,353" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="349" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">93.2%</text>
+<path d="M608,390 L788,390" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,390 L686.2416000000001,390" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="686.2416000000001" cy="390" r="7.5" fill="#00776e"/>
+<path d="M685.3311,379 L685.3311,401" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="397" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">97.8%</text>
+<path d="M608,438 L788,438" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,438 L662.9866,438" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="662.9866" cy="438" r="7.5" fill="#00776e"/>
+<path d="M676.4988,427 L676.4988,449" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="445" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">95.5%</text>
+<path d="M608,486 L788,486" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,486 L659.5072,486" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="659.5072" cy="486" r="7.5" fill="#00776e"/>
+<path d="M665.1755,475 L665.1755,497" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="493" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">95.2%</text>
+<path d="M608,534 L788,534" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,534 L684.1541,534" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="684.1541" cy="534" r="7.5" fill="#00776e"/>
+<path d="M683.4062999999999,523 L683.4062999999999,545" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="541" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">97.6%</text>
+<path d="M608,582 L788,582" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,582 L686.1435999999999,582" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="686.1435999999999" cy="582" r="7.5" fill="#00776e"/>
+<path d="M691.2134000000001,571 L691.2134000000001,593" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="589" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">97.8%</text>
+<path d="M608,630 L788,630" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,630 L681.8978,630" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="681.8978" cy="630" r="7.5" fill="#00776e"/>
+<path d="M680.6264000000001,619 L680.6264000000001,641" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="637" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">97.4%</text>
+<text x="608" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">90%</text>
+<text x="708" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">100%</text>
+<text x="788" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">108%</text>
+<text x="891" y="170" font-size="22" font-weight="700" fill="#a54c12" text-anchor="start">随机用例批处理</text>
+<text x="891" y="201" font-size="16" font-weight="500" fill="#435975" text-anchor="start">参照为独立纯 C</text>
+<path d="M1011,220 L1011,657" stroke="#7a8fa1" stroke-width="1.6" fill="none" stroke-dasharray="4 5"/>
+<path d="M911,246 L1091,246" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,246 L999.3557999999999,246" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="999.3557999999999" cy="246" r="7.5" fill="#a54c12"/>
+<path d="M999.0088999999999,235 L999.0088999999999,257" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="253" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.8%</text>
+<path d="M911,294 L1091,294" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,294 L1002.0327,294" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="1002.0327" cy="294" r="7.5" fill="#a54c12"/>
+<path d="M1003.0287000000001,283 L1003.0287000000001,305" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="301" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">99.1%</text>
+<path d="M911,342 L1091,342" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,342 L995.1421,342" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="995.1421" cy="342" r="7.5" fill="#a54c12"/>
+<path d="M994.6293999999999,331 L994.6293999999999,353" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="349" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.4%</text>
+<path d="M911,390 L1091,390" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,390 L984.1382000000001,390" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="984.1382000000001" cy="390" r="7.5" fill="#a54c12"/>
+<path d="M984.9949,379 L984.9949,401" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="397" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">97.3%</text>
+<path d="M911,438 L1091,438" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,438 L971.2882999999999,438" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="971.2882999999999" cy="438" r="7.5" fill="#a54c12"/>
+<path d="M980.7968000000001,427 L980.7968000000001,449" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="445" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">96.0%</text>
+<path d="M911,486 L1091,486" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,486 L974.0428,486" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="974.0428" cy="486" r="7.5" fill="#a54c12"/>
+<path d="M990.7006,475 L990.7006,497" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="493" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">96.3%</text>
+<path d="M911,534 L1091,534" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,534 L1002.3225,534" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="1002.3225" cy="534" r="7.5" fill="#a54c12"/>
+<path d="M1003.5893000000001,523 L1003.5893000000001,545" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="541" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">99.1%</text>
+<path d="M911,582 L1091,582" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,582 L1010.0963999999999,582" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="1010.0963999999999" cy="582" r="7.5" fill="#a54c12"/>
+<path d="M1006.5928,571 L1006.5928,593" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="589" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">99.9%</text>
+<path d="M911,630 L1091,630" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,630 L1007.2918000000001,630" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="1007.2918000000001" cy="630" r="7.5" fill="#a54c12"/>
+<path d="M1007.6712,619 L1007.6712,641" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="637" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">99.6%</text>
+<text x="911" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">90%</text>
+<text x="1011" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">100%</text>
+<text x="1091" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">108%</text>
+<text x="44" y="705" font-size="15" font-weight="500" fill="#435975" text-anchor="start">横轴聚焦 88%–108%。Windows 11 ARM64 使用原生 Python 测绑定层，该平台的完整接口另用 x64 Python 验证。</text>
+</svg></figure>
+<h2>适合先交付给谁</h2>
+<p>同一模型需要反复喂输入、触发事件和跑独立随机种子的用户，可以先用受限能力版本。每拍都在 Python 里构造返回对象的程序建议沿用 <code>cycle</code>。需要高频闭环时，提前绑定固定输入和观测量。要逼近纯 C，反馈、重置和检查都放在 C 内。</p>
+<blockquote>
+<p><strong>实用性判定</strong>　固定 Controller 上的两类高频路径达到目标。任意 DSL、复杂回调、持久缓存、发布 wheel 与完整错误回放仍需补足。</p>
+</blockquote>
+<p><small>2026-12-16　·　两次独立宿主矩阵，九个默认环境各 18 组。编译耗时与吞吐分别验收。</small></p></main><footer><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216">HansBug　/　pyfcstm-native-toolchain-lab</a><b>01　/　08</b></footer></section>
+<section class="page p2"><header><b>PYFCSTM　/　NATIVE SIMULATION</b><span>运行时接口　·　2026-12-16</span></header><main><h1>工厂统一准备，运行方式按负载选择</h1>
+<figure><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img">
+<title>一份模型库，多个独立仿真实例</title><desc>建议的产品架构。实验实现了 Controller 的专用接口、动态加载与多实例，完整制品缓存仍是设计项。</desc>
+<style>text{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums} .code{font-family:"DejaVu Sans Mono",Consolas,monospace}</style>
+<defs><marker id="marker-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 10,5 0,10z" fill="#57728a"/></marker></defs>
+<rect x="0" y="0" width="1200" height="790" rx="0" fill="#fff" stroke="none"/>
+<rect x="0" y="0" width="10" height="790" rx="0" fill="#00776e" stroke="none"/>
+<text x="39" y="39" font-size="17" font-weight="700" fill="#00776e" text-anchor="start">01    /    ARCHITECTURE</text>
+<text x="38" y="87" font-size="34" font-weight="730" fill="#112a43" text-anchor="start">一份模型库，多个独立仿真实例</text>
+<text x="39" y="123" font-size="18" font-weight="500" fill="#435975" text-anchor="start">建议的产品架构。实验实现了 Controller 的专用接口、动态加载与多实例，完整制品缓存仍是设计项。</text>
+<rect x="40" y="158" width="214" height="132" rx="10" fill="#e9f3f3" stroke="none"/>
+<text x="56" y="194" font-size="22" font-weight="700" fill="#00776e" text-anchor="start">模型与模板</text>
+<text x="56" y="233" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">FCSTM 源文件</text>
+<text x="56" y="263" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">内置 C 模板 + 私有 ABI</text>
+<rect x="302" y="158" width="250" height="132" rx="10" fill="#e9f3f3" stroke="none"/>
+<text x="318" y="194" font-size="22" font-weight="700" fill="#00776e" text-anchor="start">CMake 配置</text>
+<text x="318" y="233" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">指定编译器或系统自动探测</text>
+<text x="318" y="263" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">最后候选为 pip Zig</text>
+<rect x="600" y="158" width="226" height="132" rx="10" fill="#e9f3f3" stroke="none"/>
+<text x="616" y="194" font-size="22" font-weight="700" fill="#00776e" text-anchor="start">编译与链接</text>
+<text x="616" y="233" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">Ninja 执行构建</text>
+<text x="616" y="263" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">校验架构及 ABI</text>
+<rect x="874" y="158" width="287" height="132" rx="10" fill="#e9f3f3" stroke="none"/>
+<text x="890" y="194" font-size="22" font-weight="700" fill="#00776e" text-anchor="start">可复用的本地制品</text>
+<text x="890" y="233" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">模型库 .so / .dylib / .dll</text>
+<text x="890" y="263" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">只读加载，按内容区分版本</text>
+<path d="M259,224 L296,224" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#marker-1)"/>
+<path d="M557,224 L594,224" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#marker-1)"/>
+<path d="M831,224 L868,224" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#marker-1)"/>
+<path d="M1017,291 L1017,333" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#marker-1)"/>
+<rect x="40" y="338" width="1121" height="113" rx="10" fill="#112a43" stroke="none"/>
+<text x="65" y="377" font-size="25" font-weight="650" fill="#fff" text-anchor="start" class="code">CompiledSimulationFactory.prepare()</text>
+<text x="65" y="420" font-size="20" font-weight="500" fill="#dbeef0" text-anchor="start">预装通用 CPython 绑定。模型库由工厂持有，每个实例单独分配状态，已绑定的方法持有实例。</text>
+<path d="M215.5,452 L215.5,489" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#marker-1)"/>
+<rect x="40" y="495" width="351" height="130" rx="10" fill="#edf3fc" stroke="none"/>
+<text x="58" y="531" font-size="22" font-weight="700" fill="#295dad" text-anchor="start" class="code">cycle(...)</text>
+<text x="58" y="570" font-size="19" font-weight="650" fill="#112a43" text-anchor="start">兼容原调用方式</text>
+<text x="58" y="603" font-size="16" font-weight="500" fill="#435975" text-anchor="start">事件、输入、CycleResult 和状态查询</text>
+<path d="M600.0,452 L600.0,489" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#marker-1)"/>
+<rect x="425" y="495" width="350" height="130" rx="10" fill="#e3f4ef" stroke="none"/>
+<text x="443" y="531" font-size="22" font-weight="700" fill="#00776e" text-anchor="start" class="code">bind_step(...)</text>
+<text x="443" y="570" font-size="19" font-weight="650" fill="#112a43" text-anchor="start">每拍需要 Python 决策</text>
+<text x="443" y="603" font-size="16" font-weight="500" fill="#435975" text-anchor="start">固定列与事件槽，共享当前实例状态</text>
+<path d="M985.0,452 L985.0,489" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#marker-1)"/>
+<rect x="809" y="495" width="352" height="130" rx="10" fill="#fdf1e7" stroke="none"/>
+<text x="827" y="531" font-size="22" font-weight="700" fill="#a54c12" text-anchor="start" class="code">run_cases(...)</text>
+<text x="827" y="570" font-size="19" font-weight="650" fill="#112a43" text-anchor="start">独立随机用例</text>
+<text x="827" y="603" font-size="16" font-weight="500" fill="#435975" text-anchor="start">C 内重置并推进，按批返回摘要</text>
+<path d="M984,626 L984,668" stroke="#57728a" stroke-width="3" fill="none" stroke-dasharray="4 5" marker-end="url(#marker-1)"/>
+<rect x="40" y="672" width="1121" height="83" rx="10" fill="#f2f6f9" stroke="none"/>
+<text x="59" y="704" font-size="19" font-weight="700" fill="#295dad" text-anchor="start">独立回放</text>
+<text x="185" y="704" font-size="18" font-weight="500" fill="#112a43" text-anchor="start">原 SimulationRuntime 和编译实例遵循相同的单步契约。需要追踪或失败复核时显式回放。</text>
+<text x="59" y="736" font-size="18" font-weight="700" fill="#435975" text-anchor="start">边界</text>
+<text x="185" y="736" font-size="17" font-weight="500" fill="#435975" text-anchor="start">显式编译器选择失败、模型失败或不支持的能力会直接报错。模板语义由模板层维护。</text>
+</svg></figure>
+<h2>同一调用者可以使用两端</h2>
+<p><code>SimulationRuntimeBase</code> 规定事件、输入、<code>CycleResult</code>、配置、变量、参数、最近输入和错误状态。<code>SupportsBoundStep</code> 是可选能力。无需把 <code>backend</code> 一直传给业务函数，工厂只选一次编译器。</p>
+<pre><code class="language-python">factory = CompiledSimulationFactory(controller_model()).prepare()
+rt = factory.create(input_source={&quot;fault&quot;: 0, &quot;requested&quot;: 0})
+rt.cycle()
+rt.cycle([&quot;Controller.Start&quot;])
+step = rt.bind_step(&quot;motor&quot;, event_choices=(&quot;Controller.Start&quot;, &quot;Controller.Stop&quot;))
+motor = step((0, 1, -1))
+report = factory.run_cases(seed=905041, cases=64, length=128)
+assert rt.cycle_count == 3
+</code></pre>
+<p>本例三列是 fault、requested、事件槽。−1 表示无事件。普通调用和绑定共享状态，独立批次不改动该实例。实际运行方式见<a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/example.py">可执行示例</a>与<a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/simulation_contract.py">统一接口</a>。</p></main><footer><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216">HansBug　/　pyfcstm-native-toolchain-lab</a><b>02　/　08</b></footer></section>
+<section class="page p3"><header><b>PYFCSTM　/　NATIVE SIMULATION</b><span>工具链选择　·　2026-12-16</span></header><main><h1>自定义编译器可以自由到什么程度</h1>
+<p>常用路径只需传一个参数。路径以独立 argv 传递，保留空格。固定子命令、缓存包装器、编译参数和整套 SDK 分开表达。用户指定的路径失效时保留错误。</p>
+<pre><code class="language-python">from pathlib import Path
+from toolchain import CompilerSpec
+from compiled_simulation import CompiledSimulationFactory, controller_model
+
+model = controller_model()
+custom = CompiledSimulationFactory(
+    model, compiler=Path(&quot;/opt/LLVM 20/bin/clang&quot;)
+)
+toolchain = CompilerSpec(
+    toolchain_file=Path(&quot;/opt/sdk/native.cmake&quot;),
+    launcher=(&quot;/opt/bin/ccache&quot;,),
+)
+sdk = CompiledSimulationFactory(model, compiler=toolchain)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>请求</th>
+<th>进入 CMake 的方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>省略或 <code>"auto"</code></td>
+<td>显式环境优先，然后探测系统编译器，最后才用 pip Zig</td>
+</tr>
+<tr>
+<td><code>"system"</code></td>
+<td>使用系统，不自动选择 pip Zig</td>
+</tr>
+<tr>
+<td><code>"gcc-15"</code>、<code>"clang"</code>、<code>"cl"</code></td>
+<td>在调用环境中定位程序。也可直接提供绝对路径</td>
+</tr>
+<tr>
+<td><code>"zig"</code> 或 <code>(path, "cc")</code></td>
+<td>前者指定当前 Python 环境里的 Zig，后者指定任意安装位置</td>
+</tr>
+<tr>
+<td><code>CompilerSpec</code></td>
+<td>提供 SDK 文件或编译器，另传 launcher、编译与链接选项</td>
+</tr>
+</tbody>
+</table>
+<h2>失败必须能归因</h2>
+<ul>
+<li>Windows ARM64 的默认 <code>cc.exe</code> 产出 x64 DLL，加载报 193。CMake 在选择阶段用小型 DLL 做本机校验，找到 ARM64 Clang。显式选择 x64 GCC 则直接失败。</li>
+<li>Windows 的外置 Clang 需能找到配套资源编译器。用 <code>CMAKE_PROGRAM_PATH</code> 加入驱动目录。MSVC 仍需要 Visual Studio 开发环境和 SDK。</li>
+<li>macOS 的 <code>/usr/bin/gcc</code> 可能进入 Apple Clang。实测另外覆盖 Homebrew GCC 15，以及带空格、未加入 PATH 的外置 Clang。</li>
+<li>模型语法、链接和加载出错时保留故障。遇到不支持的仿真能力，在改变模型状态前拒绝请求。用户可以显式选择 Python 做诊断。</li>
+</ul>
+<blockquote>
+<p><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/selection.csv">选择器实测</a>　110 次原生请求中 108 次成功。另两次均为显式指定架构错误的编译器，按预期拒绝。</p>
+</blockquote></main><footer><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216">HansBug　/　pyfcstm-native-toolchain-lab</a><b>03　/　08</b></footer></section>
+<section class="page p4"><header><b>PYFCSTM　/　NATIVE SIMULATION</b><span>吞吐实测　·　2026-12-16</span></header><main><h1>逐拍调用与随机批量的绝对成本</h1>
+<p>第二轮 9 个默认配置。时间越低越好。原 Python 是 8,192 拍前缀，单位为 μs。其余列以 ns 计时。表内每组绝对数用耗时中位数。</p>
+<table>
+<thead>
+<tr>
+<th>环境和原始数据</th>
+<th style="text-align: right;">Python μs</th>
+<th style="text-align: right;">纯 C ns</th>
+<th style="text-align: right;">批处理 ns</th>
+<th style="text-align: right;">专用绑定 ns</th>
+<th style="text-align: right;">通用绑定 ns</th>
+<th style="text-align: right;">随机 C ns</th>
+<th style="text-align: right;">随机批 ns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/hosts/bench-ubuntu-22.04/auto.json">Ubuntu 22.04 x64</a></td>
+<td style="text-align: right;">204.7</td>
+<td style="text-align: right;">91.2</td>
+<td style="text-align: right;">97.1</td>
+<td style="text-align: right;">196.3</td>
+<td style="text-align: right;">199.1</td>
+<td style="text-align: right;">101.3</td>
+<td style="text-align: right;">102.4</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/hosts/bench-ubuntu-24.04/auto.json">Ubuntu 24.04 x64</a></td>
+<td style="text-align: right;">140.7</td>
+<td style="text-align: right;">65.7</td>
+<td style="text-align: right;">65.6</td>
+<td style="text-align: right;">133.9</td>
+<td style="text-align: right;">139.6</td>
+<td style="text-align: right;">71.1</td>
+<td style="text-align: right;">72.6</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/hosts/bench-ubuntu-24.04-arm/auto.json">Ubuntu 24.04 ARM64</a></td>
+<td style="text-align: right;">158.6</td>
+<td style="text-align: right;">110.8</td>
+<td style="text-align: right;">118.9</td>
+<td style="text-align: right;">245.9</td>
+<td style="text-align: right;">243.3</td>
+<td style="text-align: right;">118.0</td>
+<td style="text-align: right;">120.4</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/hosts/bench-macos-15/auto.json">macOS 15 ARM64</a></td>
+<td style="text-align: right;">157.6</td>
+<td style="text-align: right;">113.9</td>
+<td style="text-align: right;">122.0</td>
+<td style="text-align: right;">230.4</td>
+<td style="text-align: right;">231.5</td>
+<td style="text-align: right;">119.2</td>
+<td style="text-align: right;">127.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/hosts/bench-macos-15-intel/auto.json">macOS 15 Intel</a></td>
+<td style="text-align: right;">479.6</td>
+<td style="text-align: right;">156.5</td>
+<td style="text-align: right;">155.2</td>
+<td style="text-align: right;">525.3</td>
+<td style="text-align: right;">523.8</td>
+<td style="text-align: right;">163.4</td>
+<td style="text-align: right;">169.7</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/hosts/bench-macos-26/auto.json">macOS 26 ARM64</a></td>
+<td style="text-align: right;">166.0</td>
+<td style="text-align: right;">140.9</td>
+<td style="text-align: right;">149.9</td>
+<td style="text-align: right;">275.0</td>
+<td style="text-align: right;">274.8</td>
+<td style="text-align: right;">146.4</td>
+<td style="text-align: right;">151.9</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/hosts/bench-windows-2022/auto.json">Windows 2022 x64</a></td>
+<td style="text-align: right;">250.7</td>
+<td style="text-align: right;">118.8</td>
+<td style="text-align: right;">121.7</td>
+<td style="text-align: right;">285.9</td>
+<td style="text-align: right;">271.3</td>
+<td style="text-align: right;">129.1</td>
+<td style="text-align: right;">130.1</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/hosts/bench-windows-2025/auto.json">Windows 2025 x64</a></td>
+<td style="text-align: right;">257.5</td>
+<td style="text-align: right;">122.7</td>
+<td style="text-align: right;">123.9</td>
+<td style="text-align: right;">278.0</td>
+<td style="text-align: right;">286.2</td>
+<td style="text-align: right;">130.9</td>
+<td style="text-align: right;">132.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/hosts/bench-windows-11-arm/auto.json">Windows 11 ARM64</a></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">91.3</td>
+<td style="text-align: right;">93.8</td>
+<td style="text-align: right;">251.2</td>
+<td style="text-align: right;">250.1</td>
+<td style="text-align: right;">99.3</td>
+<td style="text-align: right;">99.7</td>
+</tr>
+</tbody>
+</table>
+<h2>独立远端长测</h2>
+<p>单核固定在 Xeon Platinum 8581C 上。每类采用 ABBA 顺序，每种方法各执行两次。连续反馈一次一亿拍，独立随机批次一次一百万例，每例 128 拍。</p>
+<table>
+<thead>
+<tr>
+<th>工作量（每次）</th>
+<th style="text-align: right;">参照 ns/拍</th>
+<th style="text-align: right;">候选 ns/拍</th>
+<th style="text-align: right;">累计相对吞吐</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 亿拍，专用扩展 → 通用绑定</td>
+<td style="text-align: right;">244.33</td>
+<td style="text-align: right;">245.17</td>
+<td style="text-align: right;">99.66%</td>
+</tr>
+<tr>
+<td>1 亿拍，纯 C → 批量反馈</td>
+<td style="text-align: right;">103.59</td>
+<td style="text-align: right;">105.65</td>
+<td style="text-align: right;">98.05%</td>
+</tr>
+<tr>
+<td>100 万例 × 128 拍，纯 C → 随机批</td>
+<td style="text-align: right;">128.20</td>
+<td style="text-align: right;">130.02</td>
+<td style="text-align: right;">98.60%</td>
+</tr>
+</tbody>
+</table>
+<h2>要求更严时还有多少组合达标</h2>
+<p>同时检查每组吞吐比的中位数和累计吞吐。两项都达到要求才计入。跨机器绝对速度会变，结论按同机配对统计。</p>
+<table>
+<thead>
+<tr>
+<th>集合</th>
+<th style="text-align: right;">门槛</th>
+<th style="text-align: right;">逐拍 / 专用绑定</th>
+<th style="text-align: right;">连续批 / 纯 C</th>
+<th style="text-align: right;">随机批 / 纯 C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认，第一轮</td>
+<td style="text-align: right;">≥ 90%</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+</tr>
+<tr>
+<td>默认，第一轮</td>
+<td style="text-align: right;">≥ 95%</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">6/9</td>
+<td style="text-align: right;">8/9</td>
+</tr>
+<tr>
+<td>默认，第二轮</td>
+<td style="text-align: right;">≥ 90%</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+</tr>
+<tr>
+<td>默认，第二轮</td>
+<td style="text-align: right;">≥ 95%</td>
+<td style="text-align: right;">8/9</td>
+<td style="text-align: right;">6/9</td>
+<td style="text-align: right;">8/9</td>
+</tr>
+<tr>
+<td>默认，两轮合并</td>
+<td style="text-align: right;">≥ 90%</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+</tr>
+<tr>
+<td>默认，两轮合并</td>
+<td style="text-align: right;">≥ 95%</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">7/9</td>
+<td style="text-align: right;">9/9</td>
+</tr>
+<tr>
+<td>全工具链，第二轮</td>
+<td style="text-align: right;">≥ 90%</td>
+<td style="text-align: right;">27/27</td>
+<td style="text-align: right;">26/27</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>全工具链，第二轮</td>
+<td style="text-align: right;">≥ 95%</td>
+<td style="text-align: right;">24/27</td>
+<td style="text-align: right;">19/27</td>
+<td style="text-align: right;">22/27</td>
+</tr>
+</tbody>
+</table>
+<p><small>第二轮的 27 组覆盖九个平台，每个平台三种编译选择。完整数据包含所有版本与低分组。</small></p></main><footer><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216">HansBug　/　pyfcstm-native-toolchain-lab</a><b>04　/　08</b></footer></section>
+<section class="page p5"><header><b>PYFCSTM　/　NATIVE SIMULATION</b><span>状态与回放　·　2026-12-16</span></header><main><h1>真实接口用了多少时间</h1>
+<p><code>cycle</code> 的兼容接口仍生成对象、规范化事件并提供状态映射。绑定入口直接返回一个标量。两者在同一实例上互通。下表每种方式取 3 轮 × 8,192 拍的中位数。</p>
+<table>
+<thead>
+<tr>
+<th>测试环境</th>
+<th style="text-align: right;">原 cycle μs</th>
+<th style="text-align: right;">编译 cycle μs</th>
+<th style="text-align: right;">cycle 加速</th>
+<th style="text-align: right;">绑定 ns</th>
+<th style="text-align: right;">解析 ms</th>
+<th style="text-align: right;">渲染 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/api/api-macos-15/interface.json">macOS 15 ARM64</a></td>
+<td style="text-align: right;">127.8</td>
+<td style="text-align: right;">8.7</td>
+<td style="text-align: right;">14.6×</td>
+<td style="text-align: right;">192.2</td>
+<td style="text-align: right;">4.2</td>
+<td style="text-align: right;">121.4</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/api/api-macos-15-intel/interface.json">macOS 15 Intel</a></td>
+<td style="text-align: right;">820.9</td>
+<td style="text-align: right;">68.4</td>
+<td style="text-align: right;">12.0×</td>
+<td style="text-align: right;">831.2</td>
+<td style="text-align: right;">21.3</td>
+<td style="text-align: right;">690.5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/api/api-macos-26/interface.json">macOS 26 ARM64</a></td>
+<td style="text-align: right;">123.8</td>
+<td style="text-align: right;">8.9</td>
+<td style="text-align: right;">13.9×</td>
+<td style="text-align: right;">197.0</td>
+<td style="text-align: right;">4.1</td>
+<td style="text-align: right;">118.9</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/api/api-ubuntu-24.04/interface.json">Ubuntu 24.04 x64</a></td>
+<td style="text-align: right;">276.6</td>
+<td style="text-align: right;">19.2</td>
+<td style="text-align: right;">14.4×</td>
+<td style="text-align: right;">292.7</td>
+<td style="text-align: right;">8.7</td>
+<td style="text-align: right;">240.2</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/api/api-ubuntu-24.04-arm/interface.json">Ubuntu 24.04 ARM64</a></td>
+<td style="text-align: right;">160.5</td>
+<td style="text-align: right;">12.8</td>
+<td style="text-align: right;">12.5×</td>
+<td style="text-align: right;">257.5</td>
+<td style="text-align: right;">6.5</td>
+<td style="text-align: right;">178.7</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/api/api-windows-11-arm/interface.json">Win 11 ARM 上的 x64 Python</a></td>
+<td style="text-align: right;">552.1</td>
+<td style="text-align: right;">49.6</td>
+<td style="text-align: right;">11.1×</td>
+<td style="text-align: right;">1007.3</td>
+<td style="text-align: right;">22.4</td>
+<td style="text-align: right;">696.3</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/api/api-windows-2022/interface.json">Windows 2022 x64</a></td>
+<td style="text-align: right;">138.6</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;">16.8×</td>
+<td style="text-align: right;">178.3</td>
+<td style="text-align: right;">4.6</td>
+<td style="text-align: right;">120.2</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/api/api-windows-2025/interface.json">Windows 2025 x64</a></td>
+<td style="text-align: right;">129.7</td>
+<td style="text-align: right;">7.8</td>
+<td style="text-align: right;">16.7×</td>
+<td style="text-align: right;">178.7</td>
+<td style="text-align: right;">4.6</td>
+<td style="text-align: right;">119.2</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/package/package-ubuntu-24.04/interface.json">slim 3.12 x64</a></td>
+<td style="text-align: right;">231.9</td>
+<td style="text-align: right;">15.8</td>
+<td style="text-align: right;">14.7×</td>
+<td style="text-align: right;">253.1</td>
+<td style="text-align: right;">7.6</td>
+<td style="text-align: right;">181.8</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/package/package-ubuntu-24.04-arm/interface.json">slim 3.12 ARM64</a></td>
+<td style="text-align: right;">147.5</td>
+<td style="text-align: right;">12.5</td>
+<td style="text-align: right;">11.8×</td>
+<td style="text-align: right;">250.1</td>
+<td style="text-align: right;">6.5</td>
+<td style="text-align: right;">153.8</td>
+</tr>
+</tbody>
+</table>
+<h2>同样的状态能否重现</h2>
+<p>每个环境至少核对 4,096 拍，半数用兼容调用，半数用绑定。对 256 个前缀做稳定配置热启动，检查 10 类非法请求。旧实例执行途中加载交换区域顺序的新模型，另一批随机用例结束后，旧实例还能从原位继续并与 Python 参考一致。</p>
+<h2>一项需要保留的风险</h2>
+<p>Intel Mac 强制 Zig 的一个连续批量样本只有纯 C 的 53.3%。原样复跑后，连续批恢复，但逐拍交互显著下降。表中的两个数分别为逐轮比值中位数和累计比值，单位为 %。</p>
+<table>
+<thead>
+<tr>
+<th>轮次</th>
+<th style="text-align: right;">逐拍 / 专用绑定</th>
+<th style="text-align: right;">连续批 / 纯 C</th>
+<th style="text-align: right;">随机批 / 纯 C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/hosts/bench-macos-15-intel/zig.json">第二轮</a></td>
+<td style="text-align: right;">99.8 / 98.4</td>
+<td style="text-align: right;">96.5 / 85.2</td>
+<td style="text-align: right;">94.5 / 90.1</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/repeat/bench-macos-15-intel/zig.json">固定条件复跑</a></td>
+<td style="text-align: right;">83.2 / 79.8</td>
+<td style="text-align: right;">96.8 / 95.5</td>
+<td style="text-align: right;">90.3 / 94.1</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>同一台复跑机器上，默认 Apple Clang 三项累计都高于 95%。建议保留系统优先和明确的工具链身份，不把 Zig 当作所有平台的默认首选。</p>
+</blockquote>
+<p><small>Win 11 ARM64 的完整接口使用 x64 Python。原生 ARM64 的模型库与原生绑定覆盖在第 4 页。</small></p></main><footer><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216">HansBug　/　pyfcstm-native-toolchain-lab</a><b>05　/　08</b></footer></section>
+<section class="page p6"><header><b>PYFCSTM　/　NATIVE SIMULATION</b><span>复用工程　·　2026-12-16</span></header><main><h1>复用构建工程能省下多少时间</h1>
+<figure><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img">
+<title>第一次准备和换模型的等待时间</title><desc>系统默认编译器，从预生成的 C 文件开始计时。首次包含探测、配置和构建，后两列为 5 轮换模型的中位数。</desc>
+<style>text{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums} .code{font-family:"DejaVu Sans Mono",Consolas,monospace}</style>
+<defs><marker id="marker-5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 10,5 0,10z" fill="#57728a"/></marker></defs>
+<rect x="0" y="0" width="1200" height="640" rx="0" fill="#fff" stroke="none"/>
+<rect x="0" y="0" width="10" height="640" rx="0" fill="#00776e" stroke="none"/>
+<text x="39" y="39" font-size="17" font-weight="700" fill="#00776e" text-anchor="start">03    /    COMPILE</text>
+<text x="38" y="87" font-size="34" font-weight="730" fill="#112a43" text-anchor="start">第一次准备和换模型的等待时间</text>
+<text x="39" y="123" font-size="18" font-weight="500" fill="#435975" text-anchor="start">系统默认编译器，从预生成的 C 文件开始计时。首次包含探测、配置和构建，后两列为 5 轮换模型的中位数。</text>
+<text x="44" y="178" font-size="19" font-weight="650" fill="#435975" text-anchor="start">平台</text>
+<text x="306" y="178" font-size="19" font-weight="700" fill="#112a43" text-anchor="start">本任务首次准备</text>
+<text x="721" y="178" font-size="19" font-weight="700" fill="#00776e" text-anchor="start">复用 CMake 工程</text>
+<text x="989" y="178" font-size="19" font-weight="700" fill="#295dad" text-anchor="start">直接编译同库</text>
+<rect x="32" y="195" width="1130" height="44" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="43" y="225" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Ubuntu 24.04 x64</text>
+<rect x="306" y="208" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="208" width="39.53120702439025" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="224" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">2.86 s</text>
+<rect x="721" y="208" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="208" width="69.19308967741935" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="224" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.73 s</text>
+<rect x="989" y="208" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="208" width="44.6012129032258" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="224" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.73 s</text>
+<text x="43" y="275" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Ubuntu 24.04 ARM64</text>
+<rect x="306" y="258" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="258" width="19.122047707317073" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="274" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.39 s</text>
+<rect x="721" y="258" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="258" width="93.50603612903225" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="274" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.99 s</text>
+<rect x="989" y="258" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="258" width="60.01002903225806" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="274" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.98 s</text>
+<rect x="32" y="295" width="1130" height="44" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="43" y="325" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">macOS 15 ARM64</text>
+<rect x="306" y="308" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="308" width="47.02115404878049" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="324" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">3.41 s</text>
+<rect x="721" y="308" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="308" width="92.3294670967742" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="324" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.97 s</text>
+<rect x="989" y="308" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="308" width="48.19337741935484" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="324" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.79 s</text>
+<text x="43" y="375" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">macOS 15 Intel</text>
+<rect x="306" y="358" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="358" width="135.94528980487806" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="374" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">9.85 s</text>
+<rect x="721" y="358" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="358" width="114.62500451612904" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="374" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.21 s</text>
+<rect x="989" y="358" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="358" width="66.24834193548388" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="374" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.08 s</text>
+<rect x="32" y="395" width="1130" height="44" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="43" y="425" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Windows 2022 x64</text>
+<rect x="306" y="408" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="408" width="101.08961551219512" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="424" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">7.32 s</text>
+<rect x="721" y="408" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="408" width="103.08408193548387" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="424" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.09 s</text>
+<rect x="989" y="408" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="408" width="63.94217096774194" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="424" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.04 s</text>
+<text x="43" y="475" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Windows 2025 x64</text>
+<rect x="306" y="458" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="458" width="119.88462565853658" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="474" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">8.68 s</text>
+<rect x="721" y="458" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="458" width="111.94875096774194" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="474" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.18 s</text>
+<rect x="989" y="458" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="458" width="69.65804516129032" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="474" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.14 s</text>
+<rect x="32" y="495" width="1130" height="44" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="43" y="525" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Windows 11 ARM64</text>
+<rect x="306" y="508" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="508" width="267.763846" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="524" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">19.40 s</text>
+<rect x="721" y="508" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="508" width="76.47129677419356" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="524" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.81 s</text>
+<rect x="989" y="508" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="508" width="49.99843870967742" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="524" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.82 s</text>
+<text x="43" y="588" font-size="17" font-weight="500" fill="#435975" text-anchor="start">每列单独设刻度。Windows ARM64 的默认探测需要先排除 x64 编译器，第二次构建可直接使用已选中的 Clang。</text>
+<text x="43" y="617" font-size="16" font-weight="500" fill="#435975" text-anchor="start">首次准备为单次观测值。磁盘缓存查找、下载、解析、渲染、绑定准备和加载不计入这些耗时。</text>
+</svg></figure>
+<h2>同库直接编译作为参照</h2>
+<p>比较换模型的耗时。第一组选 21 种环境和工具链，各 5 轮。第二组固定 17 种组合，各 7 轮，四条路径先后顺序打乱，并强制每次链接输出不同标记。两项比值必须同时达标。</p>
+<table>
+<thead>
+<tr>
+<th>候选耗时 / 参照耗时</th>
+<th style="text-align: right;">≤ 110%</th>
+<th style="text-align: right;">≤ 105%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常规工程 / 直接编译动态库</td>
+<td style="text-align: right;">12/21</td>
+<td style="text-align: right;">11/21</td>
+</tr>
+<tr>
+<td>常规工程 / C 模板可执行程序</td>
+<td style="text-align: right;">18/21</td>
+<td style="text-align: right;">15/21</td>
+</tr>
+<tr>
+<td>复测常规目标 / 直接编译动态库</td>
+<td style="text-align: right;">12/17</td>
+<td style="text-align: right;">7/17</td>
+</tr>
+<tr>
+<td>单命令目标，经 CMake 启动 / 直接编译动态库</td>
+<td style="text-align: right;">13/17</td>
+<td style="text-align: right;">8/17</td>
+</tr>
+<tr>
+<td>单命令目标，经 Ninja 启动 / 直接编译动态库</td>
+<td style="text-align: right;">17/17</td>
+<td style="text-align: right;">14/17</td>
+</tr>
+</tbody>
+</table>
+<p>推荐由 CMake 生成构建图。单翻译单元和已知驱动可经 Ninja 直接启动生成的单命令规则。用户自带 SDK、launcher 或特殊编译参数时，保留常规动态库目标。</p>
+<blockquote>
+<p><strong>同模型优先复用。</strong> 第二轮已知文件从加载到首拍为 0.09–6.18 ms，已加载后的底层状态分配、绑定和首拍约 2–8 μs。这些数字未包含实际缓存查找及制品验证。</p>
+</blockquote></main><footer><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216">HansBug　/　pyfcstm-native-toolchain-lab</a><b>06　/　08</b></footer></section>
+<section class="page p7"><header><b>PYFCSTM　/　NATIVE SIMULATION</b><span>空缓存对照　·　2026-12-16</span></header><main><h1>首次使用 Zig 的成本</h1>
+<p>每次使用独立空缓存，轮换三条路径的顺序，每项 3 轮。直接纯 C 构建未插桩的独立程序。直接同库与 CMake 两列针对相同动态库。比例为耗时，越低越好。</p>
+<table>
+<thead>
+<tr>
+<th>宿主</th>
+<th style="text-align: right;">Zig</th>
+<th style="text-align: right;">直接纯 C 秒</th>
+<th style="text-align: right;">直接同库秒</th>
+<th style="text-align: right;">CMake 同库秒</th>
+<th style="text-align: right;">CMake/直接同库 %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/cold/cold-ubuntu-24.04/cold.json">Ubuntu 24.04 x64</a></td>
+<td style="text-align: right;">0.15.2</td>
+<td style="text-align: right;">3.66</td>
+<td style="text-align: right;">3.73</td>
+<td style="text-align: right;">4.31</td>
+<td style="text-align: right;">116.6 / 112.3</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/cold/cold-ubuntu-24.04-arm/cold.json">Ubuntu 24.04 ARM64</a></td>
+<td style="text-align: right;">0.15.2</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">2.01</td>
+<td style="text-align: right;">2.59</td>
+<td style="text-align: right;">129.9 / 129.6</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/cold/cold-macos-15/cold.json">macOS 15 ARM64</a></td>
+<td style="text-align: right;">0.17.1</td>
+<td style="text-align: right;">4.23</td>
+<td style="text-align: right;">4.60</td>
+<td style="text-align: right;">5.76</td>
+<td style="text-align: right;">124.8 / 124.8</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/cold/cold-macos-15-intel/cold.json">macOS 15 Intel</a></td>
+<td style="text-align: right;">0.17.1</td>
+<td style="text-align: right;">4.66</td>
+<td style="text-align: right;">5.02</td>
+<td style="text-align: right;">6.40</td>
+<td style="text-align: right;">139.1 / 132.9</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/cold/cold-macos-26/cold.json">macOS 26 ARM64</a></td>
+<td style="text-align: right;">0.17.1</td>
+<td style="text-align: right;">5.75</td>
+<td style="text-align: right;">5.09</td>
+<td style="text-align: right;">6.44</td>
+<td style="text-align: right;">113.3 / 120.1</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/cold/cold-windows-2022/cold.json">Windows 2022 x64</a></td>
+<td style="text-align: right;">0.15.2</td>
+<td style="text-align: right;">57.03</td>
+<td style="text-align: right;">54.86</td>
+<td style="text-align: right;">57.42</td>
+<td style="text-align: right;">104.7 / 104.6</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/cold/cold-windows-2025/cold.json">Windows 2025 x64</a></td>
+<td style="text-align: right;">0.15.2</td>
+<td style="text-align: right;">41.75</td>
+<td style="text-align: right;">38.68</td>
+<td style="text-align: right;">40.82</td>
+<td style="text-align: right;">105.5 / 104.7</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/cold/cold-windows-11-arm/cold.json">Windows 11 ARM64</a></td>
+<td style="text-align: right;">0.15.2</td>
+<td style="text-align: right;">39.35</td>
+<td style="text-align: right;">38.84</td>
+<td style="text-align: right;">41.27</td>
+<td style="text-align: right;">106.2 / 108.6</td>
+</tr>
+</tbody>
+</table>
+<h2>让 CMake 直接生成已知 Zig 规则</h2>
+<p>固定 Zig、固定参数、单个 C 入口文件，免去重复的语言探测。保留 CMake 的选择权。每条路径跑 4 次，独立空缓存。以下数字与同一行的直接驱动配对。</p>
+<table>
+<thead>
+<tr>
+<th>宿主</th>
+<th style="text-align: right;">选择</th>
+<th style="text-align: right;">直接同库 s</th>
+<th style="text-align: right;">CMake 配置 ms</th>
+<th style="text-align: right;">含配置总计 s</th>
+<th style="text-align: right;">总计/直接 %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/quick/quick-macos-15/quick.json">macOS 15 ARM64</a></td>
+<td style="text-align: right;">显式 Zig</td>
+<td style="text-align: right;">5.15</td>
+<td style="text-align: right;">75.9</td>
+<td style="text-align: right;">5.04</td>
+<td style="text-align: right;">91.5 / 92.7</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/quick/quick-macos-15-intel/quick.json">macOS 15 Intel</a></td>
+<td style="text-align: right;">显式 Zig</td>
+<td style="text-align: right;">9.71</td>
+<td style="text-align: right;">138.6</td>
+<td style="text-align: right;">8.78</td>
+<td style="text-align: right;">107.6 / 98.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/quick/quick-macos-26/quick.json">macOS 26 ARM64</a></td>
+<td style="text-align: right;">显式 Zig</td>
+<td style="text-align: right;">5.43</td>
+<td style="text-align: right;">116.0</td>
+<td style="text-align: right;">5.86</td>
+<td style="text-align: right;">102.1 / 102.8</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/quick/quick-ubuntu-24.04/quick.json">Ubuntu 24.04 x64</a></td>
+<td style="text-align: right;">显式 Zig</td>
+<td style="text-align: right;">2.98</td>
+<td style="text-align: right;">12.4</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">98.0 / 97.8</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/quick/quick-ubuntu-24.04-arm/quick.json">Ubuntu 24.04 ARM64</a></td>
+<td style="text-align: right;">显式 Zig</td>
+<td style="text-align: right;">2.81</td>
+<td style="text-align: right;">12.9</td>
+<td style="text-align: right;">2.85</td>
+<td style="text-align: right;">101.8 / 102.3</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/quick/quick-windows-11-arm/quick.json">Windows 11 ARM64</a></td>
+<td style="text-align: right;">显式 Zig</td>
+<td style="text-align: right;">35.19</td>
+<td style="text-align: right;">165.8</td>
+<td style="text-align: right;">37.65</td>
+<td style="text-align: right;">107.7 / 106.5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/quick/quick-windows-2022/quick.json">Windows 2022 x64</a></td>
+<td style="text-align: right;">显式 Zig</td>
+<td style="text-align: right;">24.71</td>
+<td style="text-align: right;">40.4</td>
+<td style="text-align: right;">24.41</td>
+<td style="text-align: right;">100.2 / 100.1</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/quick/quick-windows-2025/quick.json">Windows 2025 x64</a></td>
+<td style="text-align: right;">显式 Zig</td>
+<td style="text-align: right;">29.98</td>
+<td style="text-align: right;">57.4</td>
+<td style="text-align: right;">29.22</td>
+<td style="text-align: right;">98.9 / 97.6</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/raw/remote/quick.json">离线 slim x64</a></td>
+<td style="text-align: right;">自动兜底</td>
+<td style="text-align: right;">3.82</td>
+<td style="text-align: right;">116.6</td>
+<td style="text-align: right;">3.90</td>
+<td style="text-align: right;">102.0 / 101.1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>受控目标 9/9 组在直接编译同库的 110% 内。</strong> 优化组 Windows 仍需 24–38 秒。两组分配到不同 runner，不能把绝对秒数相减计算优化收益。</p>
+<p>Windows 上 Zig 自身的空缓存首次编译耗时很长。Windows 2025 的普通构建由约 48 秒降到复用 Zig 缓存后的约 2 秒。正式产品应允许在 fuzz 前显式准备并复用模型库。</p>
+<p><small>GitHub 的受控试验强制 Zig。最后的离线 slim 在无系统编译器的真实容器中使用自动兜底。两组结果保持独立。</small></p></main><footer><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216">HansBug　/　pyfcstm-native-toolchain-lab</a><b>07　/　08</b></footer></section>
+<section class="page p8"><header><b>PYFCSTM　/　NATIVE SIMULATION</b><span>安装与交付　·　2026-12-16</span></header><main><h1>安装成本和交付边界</h1>
+<p>默认安装保持不变。建议 <code>[native]</code> 只增加通用绑定、CMake 和 Ninja，适合已经有系统编译器的人。<code>[compiled]</code> 再带 pip Zig，仍让 CMake 先选系统候选。下面仅统计工具 wheel。</p>
+<table>
+<thead>
+<tr>
+<th>Wheel 平台</th>
+<th style="text-align: right;">Zig</th>
+<th style="text-align: right;">CMake MB</th>
+<th style="text-align: right;">Ninja MB</th>
+<th style="text-align: right;">Zig MB</th>
+<th style="text-align: right;">基础 MB</th>
+<th style="text-align: right;">完整 MB</th>
+<th style="text-align: right;">解包 MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>linux-glibc-x86_64</td>
+<td style="text-align: right;">0.15.2</td>
+<td style="text-align: right;">27.81</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">93.51</td>
+<td style="text-align: right;">28.23</td>
+<td style="text-align: right;">121.74</td>
+<td style="text-align: right;">395.11</td>
+</tr>
+<tr>
+<td>linux-glibc-arm64</td>
+<td style="text-align: right;">0.15.2</td>
+<td style="text-align: right;">27.17</td>
+<td style="text-align: right;">0.16</td>
+<td style="text-align: right;">90.54</td>
+<td style="text-align: right;">27.32</td>
+<td style="text-align: right;">117.86</td>
+<td style="text-align: right;">376.92</td>
+</tr>
+<tr>
+<td>linux-musl-x86_64</td>
+<td style="text-align: right;">0.15.2</td>
+<td style="text-align: right;">29.50</td>
+<td style="text-align: right;">0.38</td>
+<td style="text-align: right;">93.51</td>
+<td style="text-align: right;">29.88</td>
+<td style="text-align: right;">123.39</td>
+<td style="text-align: right;">399.14</td>
+</tr>
+<tr>
+<td>linux-musl-arm64</td>
+<td style="text-align: right;">0.15.2</td>
+<td style="text-align: right;">27.85</td>
+<td style="text-align: right;">0.37</td>
+<td style="text-align: right;">90.54</td>
+<td style="text-align: right;">28.22</td>
+<td style="text-align: right;">118.76</td>
+<td style="text-align: right;">380.36</td>
+</tr>
+<tr>
+<td>windows-x86_64</td>
+<td style="text-align: right;">0.15.2</td>
+<td style="text-align: right;">36.63</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">94.05</td>
+<td style="text-align: right;">36.93</td>
+<td style="text-align: right;">130.98</td>
+<td style="text-align: right;">414.31</td>
+</tr>
+<tr>
+<td>windows-arm64</td>
+<td style="text-align: right;">0.15.2</td>
+<td style="text-align: right;">35.46</td>
+<td style="text-align: right;">0.27</td>
+<td style="text-align: right;">89.69</td>
+<td style="text-align: right;">35.73</td>
+<td style="text-align: right;">125.42</td>
+<td style="text-align: right;">393.77</td>
+</tr>
+<tr>
+<td>macOS-x86_64</td>
+<td style="text-align: right;">0.17.1</td>
+<td style="text-align: right;">48.00</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">104.49</td>
+<td style="text-align: right;">48.28</td>
+<td style="text-align: right;">152.77</td>
+<td style="text-align: right;">490.37</td>
+</tr>
+<tr>
+<td>macOS-arm64</td>
+<td style="text-align: right;">0.17.1</td>
+<td style="text-align: right;">48.00</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">100.39</td>
+<td style="text-align: right;">48.28</td>
+<td style="text-align: right;">148.67</td>
+<td style="text-align: right;">480.38</td>
+</tr>
+</tbody>
+</table>
+<p><small>下载量按十进制 MB，解包按 MiB。未包含 pyfcstm、原有依赖、编译缓存及通用绑定。上述 extra 仍为建议。</small></p>
+<h2>有哪些安装证据</h2>
+<ul>
+<li>在全新 Debian slim x64 和 ARM64 镜像，使用发布的 pyfcstm 0.8.0，离线提取 C 模板并重新渲染。先验证缺编译器会报错，再装 Zig，自动完成原生准备与接口测试。</li>
+<li>七个 Python Docker 组合通过原生测试，覆盖 3.7、3.12、3.14，Debian 和 Alpine。Python 3.7 在完整镜像预制扩展，避免 slim 上缺少开发头文件。</li>
+<li>Alpine 的完整 Python 安装与 Windows ARM64 原生 Python 的 Z3 依赖仍需解决。老 Windows、旧 macOS 和完整 Python 支持矩阵需要单独验收。</li>
+</ul>
+<p>两版 macOS 工具链对照中，Zig 0.16.0 和 0.17.1 均通过三种宿主。当前实验对 macOS 采用 0.17.1，Windows 与 Linux 采用 0.15.2。Windows 有可用系统编译器时优先使用。</p>
+<h2>产品化下一步</h2>
+<p>把模板 ABI 生成扩展到任意允许模型，明确不支持的能力。增加用户私有的二进制缓存、首错证据、随机种子重放、分片和取消测试。数值语义问题由原模板层统一修复。</p>
+<blockquote>
+<p><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/README.md">可运行仓库</a>　·　<a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/docs/design.md">完整方案</a>　·　<a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/docs/measurements.md">实测与复跑</a>　·　<a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/blob/main/data/runs.json">原始记录</a>　·　<a href="https://github.com/HansBug/pyfcstm/issues/635">上游议题</a></p>
+</blockquote></main><footer><a href="https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216">HansBug　/　pyfcstm-native-toolchain-lab</a><b>08　/　08</b></footer></section>
+</body></html>

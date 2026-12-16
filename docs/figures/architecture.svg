@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img">
+<title>一份模型库，多个独立仿真实例</title><desc>建议的产品架构。实验实现了 Controller 的专用接口、动态加载与多实例，完整制品缓存仍是设计项。</desc>
+<style>text{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums} .code{font-family:"DejaVu Sans Mono",Consolas,monospace}</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 10,5 0,10z" fill="#57728a"/></marker></defs>
+<rect x="0" y="0" width="1200" height="790" rx="0" fill="#fff" stroke="none"/>
+<rect x="0" y="0" width="10" height="790" rx="0" fill="#00776e" stroke="none"/>
+<text x="39" y="39" font-size="17" font-weight="700" fill="#00776e" text-anchor="start">01    /    ARCHITECTURE</text>
+<text x="38" y="87" font-size="34" font-weight="730" fill="#112a43" text-anchor="start">一份模型库，多个独立仿真实例</text>
+<text x="39" y="123" font-size="18" font-weight="500" fill="#435975" text-anchor="start">建议的产品架构。实验实现了 Controller 的专用接口、动态加载与多实例，完整制品缓存仍是设计项。</text>
+<rect x="40" y="158" width="214" height="132" rx="10" fill="#e9f3f3" stroke="none"/>
+<text x="56" y="194" font-size="22" font-weight="700" fill="#00776e" text-anchor="start">模型与模板</text>
+<text x="56" y="233" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">FCSTM 源文件</text>
+<text x="56" y="263" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">内置 C 模板 + 私有 ABI</text>
+<rect x="302" y="158" width="250" height="132" rx="10" fill="#e9f3f3" stroke="none"/>
+<text x="318" y="194" font-size="22" font-weight="700" fill="#00776e" text-anchor="start">CMake 配置</text>
+<text x="318" y="233" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">指定编译器或系统自动探测</text>
+<text x="318" y="263" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">最后候选为 pip Zig</text>
+<rect x="600" y="158" width="226" height="132" rx="10" fill="#e9f3f3" stroke="none"/>
+<text x="616" y="194" font-size="22" font-weight="700" fill="#00776e" text-anchor="start">编译与链接</text>
+<text x="616" y="233" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">Ninja 执行构建</text>
+<text x="616" y="263" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">校验架构及 ABI</text>
+<rect x="874" y="158" width="287" height="132" rx="10" fill="#e9f3f3" stroke="none"/>
+<text x="890" y="194" font-size="22" font-weight="700" fill="#00776e" text-anchor="start">可复用的本地制品</text>
+<text x="890" y="233" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">模型库 .so / .dylib / .dll</text>
+<text x="890" y="263" font-size="17" font-weight="500" fill="#112a43" text-anchor="start">只读加载，按内容区分版本</text>
+<path d="M259,224 L296,224" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<path d="M557,224 L594,224" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<path d="M831,224 L868,224" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<path d="M1017,291 L1017,333" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<rect x="40" y="338" width="1121" height="113" rx="10" fill="#112a43" stroke="none"/>
+<text x="65" y="377" font-size="25" font-weight="650" fill="#fff" text-anchor="start" class="code">CompiledSimulationFactory.prepare()</text>
+<text x="65" y="420" font-size="20" font-weight="500" fill="#dbeef0" text-anchor="start">预装通用 CPython 绑定。模型库由工厂持有，每个实例单独分配状态，已绑定的方法持有实例。</text>
+<path d="M215.5,452 L215.5,489" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<rect x="40" y="495" width="351" height="130" rx="10" fill="#edf3fc" stroke="none"/>
+<text x="58" y="531" font-size="22" font-weight="700" fill="#295dad" text-anchor="start" class="code">cycle(...)</text>
+<text x="58" y="570" font-size="19" font-weight="650" fill="#112a43" text-anchor="start">兼容原调用方式</text>
+<text x="58" y="603" font-size="16" font-weight="500" fill="#435975" text-anchor="start">事件、输入、CycleResult 和状态查询</text>
+<path d="M600.0,452 L600.0,489" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<rect x="425" y="495" width="350" height="130" rx="10" fill="#e3f4ef" stroke="none"/>
+<text x="443" y="531" font-size="22" font-weight="700" fill="#00776e" text-anchor="start" class="code">bind_step(...)</text>
+<text x="443" y="570" font-size="19" font-weight="650" fill="#112a43" text-anchor="start">每拍需要 Python 决策</text>
+<text x="443" y="603" font-size="16" font-weight="500" fill="#435975" text-anchor="start">固定列与事件槽，共享当前实例状态</text>
+<path d="M985.0,452 L985.0,489" stroke="#57728a" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<rect x="809" y="495" width="352" height="130" rx="10" fill="#fdf1e7" stroke="none"/>
+<text x="827" y="531" font-size="22" font-weight="700" fill="#a54c12" text-anchor="start" class="code">run_cases(...)</text>
+<text x="827" y="570" font-size="19" font-weight="650" fill="#112a43" text-anchor="start">独立随机用例</text>
+<text x="827" y="603" font-size="16" font-weight="500" fill="#435975" text-anchor="start">C 内重置并推进，按批返回摘要</text>
+<path d="M984,626 L984,668" stroke="#57728a" stroke-width="3" fill="none" stroke-dasharray="4 5" marker-end="url(#arr)"/>
+<rect x="40" y="672" width="1121" height="83" rx="10" fill="#f2f6f9" stroke="none"/>
+<text x="59" y="704" font-size="19" font-weight="700" fill="#295dad" text-anchor="start">独立回放</text>
+<text x="185" y="704" font-size="18" font-weight="500" fill="#112a43" text-anchor="start">原 SimulationRuntime 和编译实例遵循相同的单步契约。需要追踪或失败复核时显式回放。</text>
+<text x="59" y="736" font-size="18" font-weight="700" fill="#435975" text-anchor="start">边界</text>
+<text x="185" y="736" font-size="17" font-weight="500" fill="#435975" text-anchor="start">显式编译器选择失败、模型失败或不支持的能力会直接报错。模板语义由模板层维护。</text>
+</svg>

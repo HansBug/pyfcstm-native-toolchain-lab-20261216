@@ -1,0 +1,101 @@
+{
+  "label": "clang",
+  "setup_ms": 1712.163,
+  "init_ms": 1169.168,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 688.869,
+      "digest": "11433889654924897029",
+      "retained": 709.899,
+      "pure": 704.693,
+      "pure_total": 911,
+      "configure": 164.529,
+      "fresh_build": 727.18,
+      "fresh": 891.709
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 712.728,
+      "digest": "17594366112865121284",
+      "configure": 166.994,
+      "fresh_build": 726.247,
+      "fresh": 893.241,
+      "retained": 737.95,
+      "pure": 713.635,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 719.822,
+      "digest": "11433889654924897029",
+      "retained": 739.415,
+      "pure": 723.46,
+      "pure_total": 911,
+      "configure": 167.99,
+      "fresh_build": 735.689,
+      "fresh": 903.679
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 719.912,
+      "digest": "17594366112865121284",
+      "retained": 744.817,
+      "configure": 165.564,
+      "fresh_build": 714.523,
+      "fresh": 880.087,
+      "pure": 721.253,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 715.324,
+      "digest": "11433889654924897029",
+      "pure": 724.67,
+      "pure_total": 911,
+      "retained": 737.149,
+      "configure": 170.976,
+      "fresh_build": 723.748,
+      "fresh": 894.724
+    }
+  ],
+  "selection": "explicit",
+  "compiler": "/usr/bin/clang",
+  "arg1": "",
+  "id": "Clang",
+  "version": "18.1.3",
+  "frontend": "GNU",
+  "os": "Linux",
+  "cpu": "aarch64",
+  "pointer": "8"
+}

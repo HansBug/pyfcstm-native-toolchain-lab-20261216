@@ -1,0 +1,94 @@
+{
+  "machine": "ARM64",
+  "abi": "win-arm64",
+  "cases": {
+    "zig-gnu-0": {
+      "configure_ms": 77323.889,
+      "build_ms": 1541.23,
+      "digest": "17594366112865121284",
+      "selection": "explicit-zig",
+      "compiler": "C:/hostedtoolcache/windows/Python/3.12.10/arm64/Lib/site-packages/ziglang/zig.exe",
+      "arg1": "cc",
+      "id": "Clang",
+      "version": "22.1.8",
+      "frontend": "GNU",
+      "os": "Windows",
+      "cpu": "ARM64",
+      "pointer": "8"
+    },
+    "zig-gnu-1": {
+      "configure_ms": 1251.873,
+      "build_ms": 1098.486,
+      "digest": "17594366112865121284",
+      "selection": "explicit-zig",
+      "compiler": "C:/hostedtoolcache/windows/Python/3.12.10/arm64/Lib/site-packages/ziglang/zig.exe",
+      "arg1": "cc",
+      "id": "Clang",
+      "version": "22.1.8",
+      "frontend": "GNU",
+      "os": "Windows",
+      "cpu": "ARM64",
+      "pointer": "8"
+    },
+    "zig-gnu-2": {
+      "configure_ms": 1971.095,
+      "build_ms": 1180.86,
+      "digest": "17594366112865121284",
+      "selection": "explicit-zig",
+      "compiler": "C:/hostedtoolcache/windows/Python/3.12.10/arm64/Lib/site-packages/ziglang/zig.exe",
+      "arg1": "cc",
+      "id": "Clang",
+      "version": "22.1.8",
+      "frontend": "GNU",
+      "os": "Windows",
+      "cpu": "ARM64",
+      "pointer": "8"
+    },
+    "zig-msvc-0": {
+      "error": "command",
+      "detail": "gram.\n\n  It fails with the following output:\n\n    Change Dir: 'C:/Users/runneradmin/AppData/Local/Temp/windows cold y7xif4jj/zig-msvc-0/CMakeFiles/CMakeScratch/TryCompile-dlf3kn'\n    \n    Run Build Command(s): C:/hostedtoolcache/windows/Python/3.12.10/arm64/Scripts/ninja.exe -v cmTC_84d3d\n    [1/2] C:\\hostedtoolcache\\windows\\Python\\3.12.10\\arm64\\Lib\\site-packages\\ziglang\\zig.exe cc -target aarch64-windows-msvc -O3 -g0 -ffp-contract=off   -O0 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -g -Xclang -gcodeview -MD -MT CMakeFiles/cmTC_84d3d.dir/testCCompiler.c.obj -MF CMakeFiles\\cmTC_84d3d.dir\\testCCompiler.c.obj.d -o CMakeFiles/cmTC_84d3d.dir/testCCompiler.c.obj -c \"C:/Users/runneradmin/AppData/Local/Temp/windows cold y7xif4jj/zig-msvc-0/CMakeFiles/CMakeScratch/TryCompile-dlf3kn/testCCompiler.c\"\r\n    [2/2] C:\\Windows\\system32\\cmd.exe /C \"cd . && C:\\hostedtoolcache\\windows\\Python\\3.12.10\\arm64\\Lib\\site-packages\\ziglang\\zig.exe cc -target aarch64-windows-msvc -O3 -g0 -ffp-contract=off -nostartfiles -nostdlib -O0 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -g -Xclang -gcodeview -Xlinker /subsystem:console  -fuse-ld=lld-link CMakeFiles/cmTC_84d3d.dir/testCCompiler.c.obj -o cmTC_84d3d.exe -Xlinker /MANIFEST:EMBED -Xlinker /implib:cmTC_84d3d.lib -Xlinker /pdb:cmTC_84d3d.pdb -Xlinker /version:0.0   -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 -loldnames  && cd .\"\r\n    FAILED: cmTC_84d3d.exe \r\n    C:\\Windows\\system32\\cmd.exe /C \"cd . && C:\\hostedtoolcache\\windows\\Python\\3.12.10\\arm64\\Lib\\site-packages\\ziglang\\zig.exe cc -target aarch64-windows-msvc -O3 -g0 -ffp-contract=off -nostartfiles -nostdlib -O0 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -g -Xclang -gcodeview -Xlinker /subsystem:console  -fuse-ld=lld-link CMakeFiles/cmTC_84d3d.dir/testCCompiler.c.obj -o cmTC_84d3d.exe -Xlinker /MANIFEST:EMBED -Xlinker /implib:cmTC_84d3d.lib -Xlinker /pdb:cmTC_84d3d.pdb -Xlinker /version:0.0   -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 -loldnames  && cd .\"\r\n    error: unsupported linker arg: /MANIFEST:EMBED\r\n    ninja: build stopped: subcommand failed.\r\n    \n    \n\n  \n\n  CMake will not be able to correctly generate this project.\nCall Stack (most recent call first):\n  CMakeLists.txt:69 (enable_language)\n\n\n-- Configuring incomplete, errors occurred!\n"
+    },
+    "llvm-0": {
+      "configure_ms": 9377.522,
+      "build_ms": 2455.278,
+      "digest": "17594366112865121284",
+      "selection": "explicit",
+      "compiler": "C:/Program Files/LLVM/bin/clang.EXE",
+      "arg1": "",
+      "id": "Clang",
+      "version": "22.1.8",
+      "frontend": "GNU",
+      "os": "Windows",
+      "cpu": "ARM64",
+      "pointer": "8"
+    },
+    "llvm-1": {
+      "configure_ms": 1025.758,
+      "build_ms": 868.908,
+      "digest": "17594366112865121284",
+      "selection": "explicit",
+      "compiler": "C:/Program Files/LLVM/bin/clang.EXE",
+      "arg1": "",
+      "id": "Clang",
+      "version": "22.1.8",
+      "frontend": "GNU",
+      "os": "Windows",
+      "cpu": "ARM64",
+      "pointer": "8"
+    },
+    "llvm-2": {
+      "configure_ms": 1222.464,
+      "build_ms": 847.343,
+      "digest": "17594366112865121284",
+      "selection": "explicit",
+      "compiler": "C:/Program Files/LLVM/bin/clang.EXE",
+      "arg1": "",
+      "id": "Clang",
+      "version": "22.1.8",
+      "frontend": "GNU",
+      "os": "Windows",
+      "cpu": "ARM64",
+      "pointer": "8"
+    }
+  }
+}

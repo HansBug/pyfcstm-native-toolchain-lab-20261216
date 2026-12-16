@@ -1,0 +1,101 @@
+{
+  "label": "auto",
+  "setup_ms": 17947.385,
+  "init_ms": 1448.936,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 1024.236,
+      "digest": "11433889654924897029",
+      "retained": 829.324,
+      "pure": 985.514,
+      "pure_total": 911,
+      "configure": 3672.811,
+      "fresh_build": 830.585,
+      "fresh": 4503.396000000001
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 831.058,
+      "digest": "17594366112865121284",
+      "configure": 3835.107,
+      "fresh_build": 804.093,
+      "fresh": 4639.2,
+      "retained": 799.598,
+      "pure": 904.649,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 807.626,
+      "digest": "11433889654924897029",
+      "retained": 806.123,
+      "pure": 906.545,
+      "pure_total": 911,
+      "configure": 3657.011,
+      "fresh_build": 803.474,
+      "fresh": 4460.485
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 809.306,
+      "digest": "17594366112865121284",
+      "retained": 806.33,
+      "configure": 3584.039,
+      "fresh_build": 800.388,
+      "fresh": 4384.427000000001,
+      "pure": 910.064,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 815.764,
+      "digest": "11433889654924897029",
+      "pure": 925.189,
+      "pure_total": 911,
+      "retained": 813.633,
+      "configure": 3822.867,
+      "fresh_build": 823.858,
+      "fresh": 4646.725
+    }
+  ],
+  "selection": "system-auto",
+  "compiler": "C:/Program Files/LLVM/bin/clang.exe",
+  "arg1": "",
+  "id": "Clang",
+  "version": "22.1.8",
+  "frontend": "GNU",
+  "os": "Windows",
+  "cpu": "ARM64",
+  "pointer": "8"
+}

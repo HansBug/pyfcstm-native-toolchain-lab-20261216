@@ -1,0 +1,101 @@
+{
+  "label": "auto",
+  "setup_ms": 2246.812,
+  "init_ms": 1159.314,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 841.708,
+      "digest": "11433889654924897029",
+      "retained": 1039.127,
+      "pure": 895.742,
+      "pure_total": 911,
+      "configure": 756.831,
+      "fresh_build": 996.57,
+      "fresh": 1753.401
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 998.345,
+      "digest": "17594366112865121284",
+      "configure": 895.111,
+      "fresh_build": 992.167,
+      "fresh": 1887.278,
+      "retained": 973.542,
+      "pure": 953.595,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 786.313,
+      "digest": "11433889654924897029",
+      "retained": 1013.215,
+      "pure": 828.526,
+      "pure_total": 911,
+      "configure": 935.367,
+      "fresh_build": 905.915,
+      "fresh": 1841.282
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 731.477,
+      "digest": "17594366112865121284",
+      "retained": 813.769,
+      "configure": 821.003,
+      "fresh_build": 773.574,
+      "fresh": 1594.577,
+      "pure": 722.105,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 782.895,
+      "digest": "11433889654924897029",
+      "pure": 753.963,
+      "pure_total": 911,
+      "retained": 662.905,
+      "configure": 742.894,
+      "fresh_build": 748.785,
+      "fresh": 1491.679
+    }
+  ],
+  "selection": "system-auto",
+  "compiler": "/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/cc",
+  "arg1": "",
+  "id": "AppleClang",
+  "version": "17.0.0.17000013",
+  "frontend": "GNU",
+  "os": "Darwin",
+  "cpu": "arm64",
+  "pointer": "8"
+}

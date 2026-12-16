@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="726" viewBox="0 0 1200 726" role="img">
+<title>默认工具链的相对吞吐</title><desc>两轮合计，每个平台 18 组配对。点为累计吞吐百分比，短线为逐组比值的中位数。虚线是参照速度的 100%。</desc>
+<style>text{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums} .code{font-family:"DejaVu Sans Mono",Consolas,monospace}</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 10,5 0,10z" fill="#57728a"/></marker></defs>
+<rect x="0" y="0" width="1200" height="726" rx="0" fill="#fff" stroke="none"/>
+<rect x="0" y="0" width="10" height="726" rx="0" fill="#00776e" stroke="none"/>
+<text x="39" y="39" font-size="17" font-weight="700" fill="#00776e" text-anchor="start">02    /    RUNTIME</text>
+<text x="38" y="87" font-size="34" font-weight="730" fill="#112a43" text-anchor="start">默认工具链的相对吞吐</text>
+<text x="39" y="123" font-size="18" font-weight="500" fill="#435975" text-anchor="start">两轮合计，每个平台 18 组配对。点为累计吞吐百分比，短线为逐组比值的中位数。虚线是参照速度的 100%。</text>
+<rect x="32" y="223" width="1130" height="46" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="44" y="253" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Ubuntu 22.04 x64</text>
+<text x="44" y="301" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Ubuntu 24.04 x64</text>
+<rect x="32" y="319" width="1130" height="46" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="44" y="349" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Ubuntu 24.04 ARM64</text>
+<text x="44" y="397" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">macOS 15 ARM64</text>
+<rect x="32" y="415" width="1130" height="46" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="44" y="445" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">macOS 15 Intel</text>
+<text x="44" y="493" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">macOS 26 ARM64</text>
+<rect x="32" y="511" width="1130" height="46" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="44" y="541" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Windows 2022 x64</text>
+<text x="44" y="589" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Windows 2025 x64</text>
+<rect x="32" y="607" width="1130" height="46" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="44" y="637" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Windows 11 ARM64</text>
+<text x="285" y="170" font-size="22" font-weight="700" fill="#295dad" text-anchor="start">逐拍交互</text>
+<text x="285" y="201" font-size="16" font-weight="500" fill="#435975" text-anchor="start">参照为专用 CPython 绑定</text>
+<path d="M405,220 L405,657" stroke="#7a8fa1" stroke-width="1.6" fill="none" stroke-dasharray="4 5"/>
+<path d="M305,246 L485,246" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,246 L397.2021,246" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="397.2021" cy="246" r="7.5" fill="#295dad"/>
+<path d="M402.9221,235 L402.9221,257" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="253" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">99.2%</text>
+<path d="M305,294 L485,294" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,294 L391.84659999999997,294" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="391.84659999999997" cy="294" r="7.5" fill="#295dad"/>
+<path d="M399.73259999999993,283 L399.73259999999993,305" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="301" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.7%</text>
+<path d="M305,342 L485,342" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,342 L417.5754999999999,342" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="417.5754999999999" cy="342" r="7.5" fill="#295dad"/>
+<path d="M417.76470000000006,331 L417.76470000000006,353" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="349" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">101.3%</text>
+<path d="M305,390 L485,390" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,390 L393.88980000000004,390" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="393.88980000000004" cy="390" r="7.5" fill="#295dad"/>
+<path d="M402.63630000000006,379 L402.63630000000006,401" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="397" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.9%</text>
+<path d="M305,438 L485,438" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,438 L387.44500000000005,438" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="387.44500000000005" cy="438" r="7.5" fill="#295dad"/>
+<path d="M401.8826,427 L401.8826,449" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="445" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.2%</text>
+<path d="M305,486 L485,486" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,486 L360.60779999999994,486" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="360.60779999999994" cy="486" r="7.5" fill="#295dad"/>
+<path d="M374.99260000000004,475 L374.99260000000004,497" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="493" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">95.6%</text>
+<path d="M305,534 L485,534" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,534 L440.4662000000001,534" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="440.4662000000001" cy="534" r="7.5" fill="#295dad"/>
+<path d="M426.379,523 L426.379,545" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="541" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">103.5%</text>
+<path d="M305,582 L485,582" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,582 L388.241,582" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="388.241" cy="582" r="7.5" fill="#295dad"/>
+<path d="M387.90909999999997,571 L387.90909999999997,593" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="589" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.3%</text>
+<path d="M305,630 L485,630" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M305,630 L404.28120000000007,630" stroke="#295dad" stroke-width="3" fill="none"/>
+<circle cx="404.28120000000007" cy="630" r="7.5" fill="#295dad"/>
+<path d="M404.2882,619 L404.2882,641" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="553" y="637" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">99.9%</text>
+<text x="305" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">90%</text>
+<text x="405" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">100%</text>
+<text x="485" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">108%</text>
+<text x="588" y="170" font-size="22" font-weight="700" fill="#00776e" text-anchor="start">连续反馈批处理</text>
+<text x="588" y="201" font-size="16" font-weight="500" fill="#435975" text-anchor="start">参照为独立纯 C</text>
+<path d="M708,220 L708,657" stroke="#7a8fa1" stroke-width="1.6" fill="none" stroke-dasharray="4 5"/>
+<path d="M608,246 L788,246" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,246 L645.3068000000001,246" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="645.3068000000001" cy="246" r="7.5" fill="#00776e"/>
+<path d="M648.5073,235 L648.5073,257" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="253" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">93.7%</text>
+<path d="M608,294 L788,294" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,294 L691.1414,294" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="691.1414" cy="294" r="7.5" fill="#00776e"/>
+<path d="M687.9926,283 L687.9926,305" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="301" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.3%</text>
+<path d="M608,342 L788,342" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,342 L640.4209999999999,342" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="640.4209999999999" cy="342" r="7.5" fill="#00776e"/>
+<path d="M639.8759,331 L639.8759,353" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="349" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">93.2%</text>
+<path d="M608,390 L788,390" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,390 L686.2416000000001,390" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="686.2416000000001" cy="390" r="7.5" fill="#00776e"/>
+<path d="M685.3311,379 L685.3311,401" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="397" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">97.8%</text>
+<path d="M608,438 L788,438" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,438 L662.9866,438" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="662.9866" cy="438" r="7.5" fill="#00776e"/>
+<path d="M676.4988,427 L676.4988,449" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="445" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">95.5%</text>
+<path d="M608,486 L788,486" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,486 L659.5072,486" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="659.5072" cy="486" r="7.5" fill="#00776e"/>
+<path d="M665.1755,475 L665.1755,497" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="493" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">95.2%</text>
+<path d="M608,534 L788,534" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,534 L684.1541,534" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="684.1541" cy="534" r="7.5" fill="#00776e"/>
+<path d="M683.4062999999999,523 L683.4062999999999,545" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="541" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">97.6%</text>
+<path d="M608,582 L788,582" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,582 L686.1435999999999,582" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="686.1435999999999" cy="582" r="7.5" fill="#00776e"/>
+<path d="M691.2134000000001,571 L691.2134000000001,593" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="589" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">97.8%</text>
+<path d="M608,630 L788,630" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M608,630 L681.8978,630" stroke="#00776e" stroke-width="3" fill="none"/>
+<circle cx="681.8978" cy="630" r="7.5" fill="#00776e"/>
+<path d="M680.6264000000001,619 L680.6264000000001,641" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="856" y="637" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">97.4%</text>
+<text x="608" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">90%</text>
+<text x="708" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">100%</text>
+<text x="788" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">108%</text>
+<text x="891" y="170" font-size="22" font-weight="700" fill="#a54c12" text-anchor="start">随机用例批处理</text>
+<text x="891" y="201" font-size="16" font-weight="500" fill="#435975" text-anchor="start">参照为独立纯 C</text>
+<path d="M1011,220 L1011,657" stroke="#7a8fa1" stroke-width="1.6" fill="none" stroke-dasharray="4 5"/>
+<path d="M911,246 L1091,246" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,246 L999.3557999999999,246" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="999.3557999999999" cy="246" r="7.5" fill="#a54c12"/>
+<path d="M999.0088999999999,235 L999.0088999999999,257" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="253" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.8%</text>
+<path d="M911,294 L1091,294" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,294 L1002.0327,294" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="1002.0327" cy="294" r="7.5" fill="#a54c12"/>
+<path d="M1003.0287000000001,283 L1003.0287000000001,305" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="301" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">99.1%</text>
+<path d="M911,342 L1091,342" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,342 L995.1421,342" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="995.1421" cy="342" r="7.5" fill="#a54c12"/>
+<path d="M994.6293999999999,331 L994.6293999999999,353" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="349" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">98.4%</text>
+<path d="M911,390 L1091,390" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,390 L984.1382000000001,390" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="984.1382000000001" cy="390" r="7.5" fill="#a54c12"/>
+<path d="M984.9949,379 L984.9949,401" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="397" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">97.3%</text>
+<path d="M911,438 L1091,438" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,438 L971.2882999999999,438" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="971.2882999999999" cy="438" r="7.5" fill="#a54c12"/>
+<path d="M980.7968000000001,427 L980.7968000000001,449" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="445" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">96.0%</text>
+<path d="M911,486 L1091,486" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,486 L974.0428,486" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="974.0428" cy="486" r="7.5" fill="#a54c12"/>
+<path d="M990.7006,475 L990.7006,497" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="493" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">96.3%</text>
+<path d="M911,534 L1091,534" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,534 L1002.3225,534" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="1002.3225" cy="534" r="7.5" fill="#a54c12"/>
+<path d="M1003.5893000000001,523 L1003.5893000000001,545" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="541" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">99.1%</text>
+<path d="M911,582 L1091,582" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,582 L1010.0963999999999,582" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="1010.0963999999999" cy="582" r="7.5" fill="#a54c12"/>
+<path d="M1006.5928,571 L1006.5928,593" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="589" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">99.9%</text>
+<path d="M911,630 L1091,630" stroke="#cfdae1" stroke-width="3" fill="none"/>
+<path d="M911,630 L1007.2918000000001,630" stroke="#a54c12" stroke-width="3" fill="none"/>
+<circle cx="1007.2918000000001" cy="630" r="7.5" fill="#a54c12"/>
+<path d="M1007.6712,619 L1007.6712,641" stroke="#112a43" stroke-width="2.1" fill="none"/>
+<text x="1159" y="637" font-size="19" font-weight="650" fill="#112a43" text-anchor="end">99.6%</text>
+<text x="911" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">90%</text>
+<text x="1011" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">100%</text>
+<text x="1091" y="682" font-size="15" font-weight="500" fill="#435975" text-anchor="middle">108%</text>
+<text x="44" y="705" font-size="15" font-weight="500" fill="#435975" text-anchor="start">横轴聚焦 88%–108%。Windows 11 ARM64 使用原生 Python 测绑定层，该平台的完整接口另用 x64 Python 验证。</text>
+</svg>

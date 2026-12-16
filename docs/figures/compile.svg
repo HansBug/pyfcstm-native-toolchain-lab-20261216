@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img">
+<title>第一次准备和换模型的等待时间</title><desc>系统默认编译器，从预生成的 C 文件开始计时。首次包含探测、配置和构建，后两列为 5 轮换模型的中位数。</desc>
+<style>text{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums} .code{font-family:"DejaVu Sans Mono",Consolas,monospace}</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 10,5 0,10z" fill="#57728a"/></marker></defs>
+<rect x="0" y="0" width="1200" height="640" rx="0" fill="#fff" stroke="none"/>
+<rect x="0" y="0" width="10" height="640" rx="0" fill="#00776e" stroke="none"/>
+<text x="39" y="39" font-size="17" font-weight="700" fill="#00776e" text-anchor="start">03    /    COMPILE</text>
+<text x="38" y="87" font-size="34" font-weight="730" fill="#112a43" text-anchor="start">第一次准备和换模型的等待时间</text>
+<text x="39" y="123" font-size="18" font-weight="500" fill="#435975" text-anchor="start">系统默认编译器，从预生成的 C 文件开始计时。首次包含探测、配置和构建，后两列为 5 轮换模型的中位数。</text>
+<text x="44" y="178" font-size="19" font-weight="650" fill="#435975" text-anchor="start">平台</text>
+<text x="306" y="178" font-size="19" font-weight="700" fill="#112a43" text-anchor="start">本任务首次准备</text>
+<text x="721" y="178" font-size="19" font-weight="700" fill="#00776e" text-anchor="start">复用 CMake 工程</text>
+<text x="989" y="178" font-size="19" font-weight="700" fill="#295dad" text-anchor="start">直接编译同库</text>
+<rect x="32" y="195" width="1130" height="44" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="43" y="225" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Ubuntu 24.04 x64</text>
+<rect x="306" y="208" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="208" width="39.53120702439025" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="224" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">2.86 s</text>
+<rect x="721" y="208" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="208" width="69.19308967741935" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="224" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.73 s</text>
+<rect x="989" y="208" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="208" width="44.6012129032258" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="224" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.73 s</text>
+<text x="43" y="275" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Ubuntu 24.04 ARM64</text>
+<rect x="306" y="258" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="258" width="19.122047707317073" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="274" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.39 s</text>
+<rect x="721" y="258" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="258" width="93.50603612903225" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="274" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.99 s</text>
+<rect x="989" y="258" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="258" width="60.01002903225806" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="274" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.98 s</text>
+<rect x="32" y="295" width="1130" height="44" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="43" y="325" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">macOS 15 ARM64</text>
+<rect x="306" y="308" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="308" width="47.02115404878049" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="324" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">3.41 s</text>
+<rect x="721" y="308" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="308" width="92.3294670967742" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="324" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.97 s</text>
+<rect x="989" y="308" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="308" width="48.19337741935484" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="324" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.79 s</text>
+<text x="43" y="375" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">macOS 15 Intel</text>
+<rect x="306" y="358" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="358" width="135.94528980487806" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="374" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">9.85 s</text>
+<rect x="721" y="358" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="358" width="114.62500451612904" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="374" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.21 s</text>
+<rect x="989" y="358" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="358" width="66.24834193548388" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="374" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.08 s</text>
+<rect x="32" y="395" width="1130" height="44" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="43" y="425" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Windows 2022 x64</text>
+<rect x="306" y="408" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="408" width="101.08961551219512" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="424" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">7.32 s</text>
+<rect x="721" y="408" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="408" width="103.08408193548387" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="424" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.09 s</text>
+<rect x="989" y="408" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="408" width="63.94217096774194" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="424" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.04 s</text>
+<text x="43" y="475" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Windows 2025 x64</text>
+<rect x="306" y="458" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="458" width="119.88462565853658" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="474" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">8.68 s</text>
+<rect x="721" y="458" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="458" width="111.94875096774194" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="474" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.18 s</text>
+<rect x="989" y="458" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="458" width="69.65804516129032" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="474" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">1.14 s</text>
+<rect x="32" y="495" width="1130" height="44" rx="4" fill="#f2f6f9" stroke="none"/>
+<text x="43" y="525" font-size="18" font-weight="600" fill="#112a43" text-anchor="start">Windows 11 ARM64</text>
+<rect x="306" y="508" width="283" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="306" y="508" width="267.763846" height="17" rx="4" fill="#112a43" stroke="none"/>
+<text x="600" y="524" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">19.40 s</text>
+<rect x="721" y="508" width="147" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="721" y="508" width="76.47129677419356" height="17" rx="4" fill="#00776e" stroke="none"/>
+<text x="879" y="524" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.81 s</text>
+<rect x="989" y="508" width="95" height="17" rx="4" fill="#dce6ed" stroke="none"/>
+<rect x="989" y="508" width="49.99843870967742" height="17" rx="4" fill="#295dad" stroke="none"/>
+<text x="1095" y="524" font-size="16" font-weight="600" fill="#112a43" text-anchor="start">0.82 s</text>
+<text x="43" y="588" font-size="17" font-weight="500" fill="#435975" text-anchor="start">每列单独设刻度。Windows ARM64 的默认探测需要先排除 x64 编译器，第二次构建可直接使用已选中的 Clang。</text>
+<text x="43" y="617" font-size="16" font-weight="500" fill="#435975" text-anchor="start">首次准备为单次观测值。磁盘缓存查找、下载、解析、渲染、绑定准备和加载不计入这些耗时。</text>
+</svg>

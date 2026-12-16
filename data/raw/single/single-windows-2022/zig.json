@@ -1,0 +1,161 @@
+{
+  "label": "zig",
+  "trials": [
+    {
+      "index": 0,
+      "variant": "swapped",
+      "order": [
+        "model",
+        "generated",
+        "direct",
+        "single"
+      ],
+      "model": 1111.742,
+      "digest": "11433889654924897029",
+      "generated": 1029.002,
+      "direct": 1012.657,
+      "single": 1047.467,
+      "markers": {
+        "model": 1000,
+        "generated": 1001,
+        "direct": 1002,
+        "single": 1003
+      }
+    },
+    {
+      "index": 1,
+      "variant": "model",
+      "order": [
+        "model",
+        "single",
+        "direct",
+        "generated"
+      ],
+      "model": 1094.402,
+      "digest": "17594366112865121284",
+      "single": 1046.51,
+      "direct": 1019.39,
+      "generated": 1041.617,
+      "markers": {
+        "model": 2000,
+        "single": 2001,
+        "direct": 2002,
+        "generated": 2003
+      }
+    },
+    {
+      "index": 2,
+      "variant": "swapped",
+      "order": [
+        "single",
+        "generated",
+        "direct",
+        "model"
+      ],
+      "single": 1031.509,
+      "digest": "11433889654924897029",
+      "generated": 1019.606,
+      "direct": 1059.328,
+      "model": 1111.639,
+      "markers": {
+        "single": 3000,
+        "generated": 3001,
+        "direct": 3002,
+        "model": 3003
+      }
+    },
+    {
+      "index": 3,
+      "variant": "model",
+      "order": [
+        "single",
+        "model",
+        "direct",
+        "generated"
+      ],
+      "single": 1029.201,
+      "digest": "17594366112865121284",
+      "model": 1066.44,
+      "direct": 1003.095,
+      "generated": 1018.468,
+      "markers": {
+        "single": 4000,
+        "model": 4001,
+        "direct": 4002,
+        "generated": 4003
+      }
+    },
+    {
+      "index": 4,
+      "variant": "swapped",
+      "order": [
+        "single",
+        "model",
+        "direct",
+        "generated"
+      ],
+      "single": 1042.037,
+      "digest": "11433889654924897029",
+      "model": 1089.42,
+      "direct": 1013.914,
+      "generated": 1030.41,
+      "markers": {
+        "single": 5000,
+        "model": 5001,
+        "direct": 5002,
+        "generated": 5003
+      }
+    },
+    {
+      "index": 5,
+      "variant": "model",
+      "order": [
+        "generated",
+        "direct",
+        "model",
+        "single"
+      ],
+      "generated": 1016.773,
+      "digest": "17594366112865121284",
+      "direct": 1014.34,
+      "model": 1079.553,
+      "single": 1037.095,
+      "markers": {
+        "generated": 6000,
+        "direct": 6001,
+        "model": 6002,
+        "single": 6003
+      }
+    },
+    {
+      "index": 6,
+      "variant": "swapped",
+      "order": [
+        "generated",
+        "model",
+        "direct",
+        "single"
+      ],
+      "generated": 1028.691,
+      "digest": "11433889654924897029",
+      "model": 1065.957,
+      "direct": 1013.025,
+      "single": 1025.289,
+      "markers": {
+        "generated": 7000,
+        "model": 7001,
+        "direct": 7002,
+        "single": 7003
+      }
+    }
+  ],
+  "selection": "explicit-zig",
+  "compiler": "C:/hostedtoolcache/windows/Python/3.12.10/x64/Lib/site-packages/ziglang/zig.exe",
+  "arg1": "cc",
+  "id": "Clang",
+  "version": "20.1.2",
+  "frontend": "GNU",
+  "os": "Windows",
+  "cpu": "AMD64",
+  "pointer": "8"
+}

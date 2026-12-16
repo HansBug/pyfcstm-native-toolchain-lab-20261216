@@ -1,0 +1,161 @@
+{
+  "label": "auto",
+  "trials": [
+    {
+      "index": 0,
+      "variant": "swapped",
+      "order": [
+        "model",
+        "generated",
+        "direct",
+        "single"
+      ],
+      "model": 968.389,
+      "digest": "11433889654924897029",
+      "generated": 972.262,
+      "direct": 978.232,
+      "single": 965.949,
+      "markers": {
+        "model": 1000,
+        "generated": 1001,
+        "direct": 1002,
+        "single": 1003
+      }
+    },
+    {
+      "index": 1,
+      "variant": "model",
+      "order": [
+        "model",
+        "single",
+        "direct",
+        "generated"
+      ],
+      "model": 976.939,
+      "digest": "17594366112865121284",
+      "single": 967.058,
+      "direct": 968.705,
+      "generated": 967.48,
+      "markers": {
+        "model": 2000,
+        "single": 2001,
+        "direct": 2002,
+        "generated": 2003
+      }
+    },
+    {
+      "index": 2,
+      "variant": "swapped",
+      "order": [
+        "single",
+        "generated",
+        "direct",
+        "model"
+      ],
+      "single": 973.134,
+      "digest": "11433889654924897029",
+      "generated": 976.025,
+      "direct": 964.842,
+      "model": 967.726,
+      "markers": {
+        "single": 3000,
+        "generated": 3001,
+        "direct": 3002,
+        "model": 3003
+      }
+    },
+    {
+      "index": 3,
+      "variant": "model",
+      "order": [
+        "single",
+        "model",
+        "direct",
+        "generated"
+      ],
+      "single": 973.03,
+      "digest": "17594366112865121284",
+      "model": 974.826,
+      "direct": 964.689,
+      "generated": 960.23,
+      "markers": {
+        "single": 4000,
+        "model": 4001,
+        "direct": 4002,
+        "generated": 4003
+      }
+    },
+    {
+      "index": 4,
+      "variant": "swapped",
+      "order": [
+        "single",
+        "model",
+        "direct",
+        "generated"
+      ],
+      "single": 962.572,
+      "digest": "11433889654924897029",
+      "model": 973.924,
+      "direct": 956.404,
+      "generated": 960.377,
+      "markers": {
+        "single": 5000,
+        "model": 5001,
+        "direct": 5002,
+        "generated": 5003
+      }
+    },
+    {
+      "index": 5,
+      "variant": "model",
+      "order": [
+        "generated",
+        "direct",
+        "model",
+        "single"
+      ],
+      "generated": 960.761,
+      "digest": "17594366112865121284",
+      "direct": 953.736,
+      "model": 961.482,
+      "single": 963.042,
+      "markers": {
+        "generated": 6000,
+        "direct": 6001,
+        "model": 6002,
+        "single": 6003
+      }
+    },
+    {
+      "index": 6,
+      "variant": "swapped",
+      "order": [
+        "generated",
+        "model",
+        "direct",
+        "single"
+      ],
+      "generated": 1020.238,
+      "digest": "11433889654924897029",
+      "model": 961.938,
+      "direct": 958.13,
+      "single": 963.375,
+      "markers": {
+        "generated": 7000,
+        "model": 7001,
+        "direct": 7002,
+        "single": 7003
+      }
+    }
+  ],
+  "selection": "system-auto",
+  "compiler": "/usr/bin/cc",
+  "arg1": "",
+  "id": "GNU",
+  "version": "13.3.0",
+  "frontend": "GNU",
+  "os": "Linux",
+  "cpu": "x86_64",
+  "pointer": "8"
+}

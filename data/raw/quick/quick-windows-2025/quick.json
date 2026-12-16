@@ -1,0 +1,77 @@
+{
+  "zig": "0.15.2",
+  "trials": [
+    {
+      "order": [
+        "direct",
+        "generated"
+      ],
+      "index": 0,
+      "direct": {
+        "configure_ms": 0.0,
+        "build_ms": 32311.855,
+        "total_ms": 32311.855
+      },
+      "generated": {
+        "selection": "explicit-zig",
+        "configure_ms": 58.325,
+        "build_ms": 28478.038,
+        "total_ms": 28536.363
+      }
+    },
+    {
+      "order": [
+        "generated",
+        "direct"
+      ],
+      "index": 1,
+      "generated": {
+        "selection": "explicit-zig",
+        "configure_ms": 55.85,
+        "build_ms": 28478.363,
+        "total_ms": 28534.213
+      },
+      "direct": {
+        "configure_ms": 0.0,
+        "build_ms": 27536.839,
+        "total_ms": 27536.839
+      }
+    },
+    {
+      "order": [
+        "direct",
+        "generated"
+      ],
+      "index": 2,
+      "direct": {
+        "configure_ms": 0.0,
+        "build_ms": 28195.954,
+        "total_ms": 28195.954
+      },
+      "generated": {
+        "selection": "explicit-zig",
+        "configure_ms": 101.825,
+        "build_ms": 29816.109,
+        "total_ms": 29917.934
+      }
+    },
+    {
+      "order": [
+        "generated",
+        "direct"
+      ],
+      "index": 3,
+      "generated": {
+        "selection": "explicit-zig",
+        "configure_ms": 56.574,
+        "build_ms": 29847.552,
+        "total_ms": 29904.126
+      },
+      "direct": {
+        "configure_ms": 0.0,
+        "build_ms": 31761.959,
+        "total_ms": 31761.959
+      }
+    }
+  ]
+}

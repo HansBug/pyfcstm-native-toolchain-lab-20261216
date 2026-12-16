@@ -1,0 +1,22 @@
+[
+  {
+    "swapped": false,
+    "parse_ms": 29.195828,
+    "render_ms": 188.222689
+  },
+  {
+    "swapped": true,
+    "parse_ms": 7.669724,
+    "render_ms": 181.541123
+  },
+  {
+    "swapped": false,
+    "parse_ms": 7.491558,
+    "render_ms": 181.024903
+  },
+  {
+    "swapped": true,
+    "parse_ms": 7.495614,
+    "render_ms": 182.036225
+  }
+]

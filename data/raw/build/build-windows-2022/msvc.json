@@ -1,0 +1,101 @@
+{
+  "label": "msvc",
+  "setup_ms": 5599.893,
+  "init_ms": 974.317,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 382.056,
+      "digest": "11433889654924897029",
+      "retained": 445.746,
+      "pure": 520.587,
+      "pure_total": 911,
+      "configure": 551.004,
+      "fresh_build": 450.702,
+      "fresh": 1001.706
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 373.306,
+      "digest": "17594366112865121284",
+      "configure": 536.064,
+      "fresh_build": 450.45,
+      "fresh": 986.5139999999999,
+      "retained": 457.831,
+      "pure": 535.399,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 381.397,
+      "digest": "11433889654924897029",
+      "retained": 455.608,
+      "pure": 530.601,
+      "pure_total": 911,
+      "configure": 525.92,
+      "fresh_build": 463.118,
+      "fresh": 989.038
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 369.739,
+      "digest": "17594366112865121284",
+      "retained": 452.401,
+      "configure": 512.389,
+      "fresh_build": 453.135,
+      "fresh": 965.524,
+      "pure": 527.289,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 367.97,
+      "digest": "11433889654924897029",
+      "pure": 565.504,
+      "pure_total": 911,
+      "retained": 447.436,
+      "configure": 518.324,
+      "fresh_build": 468.373,
+      "fresh": 986.6969999999999
+    }
+  ],
+  "selection": "explicit",
+  "compiler": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/HostX64/x64/cl.EXE",
+  "arg1": "",
+  "id": "MSVC",
+  "version": "19.44.35230.0",
+  "frontend": "MSVC",
+  "os": "Windows",
+  "cpu": "AMD64",
+  "pointer": "8"
+}

@@ -1,0 +1,432 @@
+{
+  "python": "3.12.10",
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "machine": "AMD64",
+  "runner": "20261207.335.1",
+  "label": "msvc",
+  "configure_ms": 6567.025,
+  "selection": "explicit",
+  "compiler": "C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/HostX64/x64/cl.EXE",
+  "arg1": "",
+  "id": "MSVC",
+  "version": "19.52.37029.0",
+  "frontend": "MSVC",
+  "os": "Windows",
+  "cpu": "AMD64",
+  "pointer": "8",
+  "build_ms": 1405.843,
+  "pure_ms": 1927.863,
+  "bridge_configure_ms": 1264.778,
+  "bridge_compiler": {
+    "selection": "explicit",
+    "compiler": "C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/HostX64/x64/cl.EXE",
+    "arg1": "",
+    "id": "MSVC",
+    "version": "19.52.37029.0",
+    "frontend": "MSVC",
+    "os": "Windows",
+    "cpu": "AMD64",
+    "pointer": "8"
+  },
+  "bridge_build_ms": 1036.705,
+  "load_first_step_ms": [
+    5.9439,
+    10.1745,
+    5.3739,
+    5.2692,
+    6.991,
+    6.4707,
+    5.824,
+    5.3811,
+    5.6541
+  ],
+  "instance_first_step_ns": [
+    3900.48828125,
+    3933.203125,
+    3748.14453125,
+    3787.3046875,
+    3805.95703125,
+    3729.4921875,
+    3750.9765625,
+    4010.44921875,
+    3769.43359375
+  ],
+  "trace": "047bea3020e967c99a5c553a448106c4847bb1a96c81fd200ca7a474dec9beac",
+  "steps": 1048576,
+  "cases": 16384,
+  "length": 128,
+  "random_digest": "8211238959441333656",
+  "trials": [
+    {
+      "seed": 905041,
+      "order": [
+        "pure",
+        "batch",
+        "batch",
+        "pure",
+        "binding",
+        "reusable",
+        "reusable",
+        "binding",
+        "pure_cases",
+        "batch_cases",
+        "batch_cases",
+        "pure_cases"
+      ],
+      "hashes": {
+        "feedback": "126466",
+        "random": "8518561565536081274"
+      },
+      "times": {
+        "pure": [
+          129.3816,
+          129.849
+        ],
+        "batch": [
+          134.6127,
+          134.1563
+        ],
+        "binding": [
+          284.0174,
+          286.4435
+        ],
+        "reusable": [
+          283.0407,
+          283.9857
+        ],
+        "pure_cases": [
+          157.1274,
+          158.4755
+        ],
+        "batch_cases": [
+          159.3562,
+          157.2381
+        ]
+      },
+      "pure": 129.6153,
+      "batch": 134.3845,
+      "binding": 285.23045,
+      "reusable": 283.5132,
+      "pure_cases": 157.80145,
+      "batch_cases": 158.29715
+    },
+    {
+      "seed": 905042,
+      "order": [
+        "reusable",
+        "binding",
+        "binding",
+        "reusable",
+        "batch",
+        "pure",
+        "pure",
+        "batch",
+        "batch_cases",
+        "pure_cases",
+        "pure_cases",
+        "batch_cases"
+      ],
+      "hashes": {
+        "feedback": "147456",
+        "random": "11667560775951161186"
+      },
+      "times": {
+        "reusable": [
+          296.5095,
+          294.2328
+        ],
+        "binding": [
+          294.9204,
+          304.9288
+        ],
+        "batch": [
+          142.9098,
+          142.273
+        ],
+        "pure": [
+          137.4655,
+          136.5455
+        ],
+        "batch_cases": [
+          157.6768,
+          156.5249
+        ],
+        "pure_cases": [
+          156.5648,
+          158.4257
+        ]
+      },
+      "reusable": 295.37115,
+      "binding": 299.9246,
+      "batch": 142.5914,
+      "pure": 137.00549999999998,
+      "batch_cases": 157.10084999999998,
+      "pure_cases": 157.49525
+    },
+    {
+      "seed": 905043,
+      "order": [
+        "binding",
+        "reusable",
+        "reusable",
+        "binding",
+        "pure_cases",
+        "batch_cases",
+        "batch_cases",
+        "pure_cases",
+        "pure",
+        "batch",
+        "batch",
+        "pure"
+      ],
+      "hashes": {
+        "feedback": "141824",
+        "random": "2135373727908303644"
+      },
+      "times": {
+        "binding": [
+          302.5447,
+          298.7325
+        ],
+        "reusable": [
+          296.2431,
+          297.0449
+        ],
+        "pure_cases": [
+          157.8452,
+          158.0694
+        ],
+        "batch_cases": [
+          161.0152,
+          160.782
+        ],
+        "pure": [
+          140.1471,
+          139.3767
+        ],
+        "batch": [
+          145.7984,
+          146.9568
+        ]
+      },
+      "binding": 300.6386,
+      "reusable": 296.644,
+      "pure_cases": 157.9573,
+      "batch_cases": 160.8986,
+      "pure": 139.7619,
+      "batch": 146.37759999999997
+    },
+    {
+      "seed": 905044,
+      "order": [
+        "batch",
+        "pure",
+        "pure",
+        "batch",
+        "batch_cases",
+        "pure_cases",
+        "pure_cases",
+        "batch_cases",
+        "reusable",
+        "binding",
+        "binding",
+        "reusable"
+      ],
+      "hashes": {
+        "feedback": "186113",
+        "random": "15781612227947896798"
+      },
+      "times": {
+        "batch": [
+          159.6036,
+          159.6407
+        ],
+        "pure": [
+          154.7046,
+          158.3573
+        ],
+        "batch_cases": [
+          157.5522,
+          164.0034
+        ],
+        "pure_cases": [
+          157.1028,
+          158.1694
+        ],
+        "reusable": [
+          312.9464,
+          312.7148
+        ],
+        "binding": [
+          320.7911,
+          316.0396
+        ]
+      },
+      "batch": 159.62215,
+      "pure": 156.53095000000002,
+      "batch_cases": 160.7778,
+      "pure_cases": 157.6361,
+      "reusable": 312.8306,
+      "binding": 318.41535
+    },
+    {
+      "seed": 905045,
+      "order": [
+        "pure_cases",
+        "batch_cases",
+        "batch_cases",
+        "pure_cases",
+        "pure",
+        "batch",
+        "batch",
+        "pure",
+        "binding",
+        "reusable",
+        "reusable",
+        "binding"
+      ],
+      "hashes": {
+        "random": "8884525132571067384",
+        "feedback": "160512"
+      },
+      "times": {
+        "pure_cases": [
+          161.3973,
+          165.6598
+        ],
+        "batch_cases": [
+          157.0704,
+          162.515
+        ],
+        "pure": [
+          141.2954,
+          151.293
+        ],
+        "batch": [
+          144.9275,
+          145.4913
+        ],
+        "binding": [
+          298.1738,
+          298.4789
+        ],
+        "reusable": [
+          307.2783,
+          296.0882
+        ]
+      },
+      "pure_cases": 163.52855,
+      "batch_cases": 159.7927,
+      "pure": 146.2942,
+      "batch": 145.20940000000002,
+      "binding": 298.32635000000005,
+      "reusable": 301.68325
+    },
+    {
+      "seed": 905046,
+      "order": [
+        "reusable",
+        "binding",
+        "binding",
+        "reusable",
+        "batch",
+        "pure",
+        "pure",
+        "batch",
+        "batch_cases",
+        "pure_cases",
+        "pure_cases",
+        "batch_cases"
+      ],
+      "hashes": {
+        "feedback": "158206",
+        "random": "16651524631442624932"
+      },
+      "times": {
+        "reusable": [
+          313.1373,
+          310.5589
+        ],
+        "binding": [
+          312.2686,
+          321.0146
+        ],
+        "batch": [
+          164.0276,
+          167.6037
+        ],
+        "pure": [
+          151.9894,
+          151.4566
+        ],
+        "batch_cases": [
+          157.2442,
+          158.0766
+        ],
+        "pure_cases": [
+          158.6289,
+          157.3675
+        ]
+      },
+      "reusable": 311.8481,
+      "binding": 316.6416,
+      "batch": 165.81565,
+      "pure": 151.723,
+      "batch_cases": 157.6604,
+      "pure_cases": 157.9982
+    },
+    {
+      "seed": 905047,
+      "order": [
+        "pure",
+        "batch",
+        "batch",
+        "pure",
+        "pure_cases",
+        "batch_cases",
+        "batch_cases",
+        "pure_cases",
+        "binding",
+        "reusable",
+        "reusable",
+        "binding"
+      ],
+      "hashes": {
+        "feedback": "157186",
+        "random": "14054496335965058759"
+      },
+      "times": {
+        "pure": [
+          141.956,
+          142.6992
+        ],
+        "batch": [
+          150.0508,
+          147.5531
+        ],
+        "pure_cases": [
+          163.8275,
+          159.6651
+        ],
+        "batch_cases": [
+          157.9241,
+          158.1827
+        ],
+        "binding": [
+          301.2594,
+          301.7284
+        ],
+        "reusable": [
+          298.3314,
+          297.2596
+        ]
+      },
+      "pure": 142.3276,
+      "batch": 148.80195,
+      "pure_cases": 161.7463,
+      "batch_cases": 158.0534,
+      "binding": 301.49390000000005,
+      "reusable": 297.79549999999995
+    }
+  ]
+}

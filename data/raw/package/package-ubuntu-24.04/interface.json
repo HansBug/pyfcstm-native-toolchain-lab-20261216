@@ -1,0 +1,112 @@
+{
+  "steps": 4096,
+  "ordinary": 2048,
+  "bound": 2048,
+  "hot_starts": 256,
+  "positions": [
+    "Controller.Idle",
+    "Controller.Running{Safety: Watching, Motion: Off}",
+    "Controller.Running{Safety: Watching, Motion: On}"
+  ],
+  "unsupported_or_invalid": [
+    [
+      "trace",
+      "NotImplementedError"
+    ],
+    [
+      "diagnostics",
+      "NotImplementedError"
+    ],
+    [
+      "bad_event",
+      "SimulationRuntimeEventError"
+    ],
+    [
+      "two_kinds",
+      "NotImplementedError"
+    ],
+    [
+      "boolean",
+      "TypeError"
+    ],
+    [
+      "bad_binary",
+      "ValueError"
+    ],
+    [
+      "too_wide",
+      "OverflowError"
+    ],
+    [
+      "missing_field",
+      "TypeError"
+    ],
+    [
+      "unlimited_history",
+      "NotImplementedError"
+    ],
+    [
+      "same_name_foreign_event",
+      "SimulationRuntimeEventError"
+    ]
+  ],
+  "event_forms_checked": [
+    "root_path",
+    "relative_path",
+    "owned_event"
+  ],
+  "parent_unchanged": true,
+  "common_methods": [
+    "configuration",
+    "control_variables",
+    "current_state",
+    "cycle",
+    "error_info",
+    "input_source_error",
+    "is_ended",
+    "is_error_state",
+    "last_inputs",
+    "outputs",
+    "parameters"
+  ],
+  "continuity": {
+    "steps_before": 2048,
+    "steps_after": 2048,
+    "cases": {
+      "seed": 905041,
+      "cases": 64,
+      "length": 128,
+      "digest": "8211238959441333656"
+    }
+  },
+  "times_ns": {
+    "cycle_python": [
+      231562.88024902344,
+      231916.31091308594,
+      232932.9881591797
+    ],
+    "cycle_compiled": [
+      15776.587524414062,
+      15808.672973632812,
+      15781.649780273438
+    ],
+    "bound": [
+      253.1473388671875,
+      260.4576416015625,
+      251.9571533203125
+    ]
+  },
+  "build": {
+    "configure_ms": 3603.461,
+    "build_ms": 746.119,
+    "selection": "pip-zig-fallback",
+    "compiler": "/tmp/runtime lab/lib/python3.12/site-packages/ziglang/zig",
+    "arg1": "cc",
+    "id": "Clang",
+    "version": "20.1.2",
+    "frontend": "GNU",
+    "os": "Linux",
+    "cpu": "x86_64",
+    "pointer": "8"
+  }
+}

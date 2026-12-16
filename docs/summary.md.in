@@ -1,0 +1,181 @@
+# 现场编译仿真，值得怎么做
+
+把 `CompiledSimulationFactory` 做成保证原生执行的独立入口。用户按需选择编译器，在同一工厂上反复创建实例。保留原 Python 仿真器用于回放，两者共享单步契约。
+
+<div class="cards"><div class="card"><strong>95.6%–103.5%</strong>逐拍交互相对专用 CPython 绑定</div><div class="card"><strong>96.0%–99.9%</strong>随机批量相对原生纯 C</div><div class="card"><strong>41–57 秒</strong>Windows 空缓存，常规 Zig 构建</div></div>
+
+{{figure:throughput}}
+
+## 适合先交付给谁
+
+同一模型需要反复喂输入、触发事件和跑独立随机种子的用户，可以先用受限能力版本。每拍都在 Python 里构造返回对象的程序建议沿用 `cycle`。需要高频闭环时，提前绑定固定输入和观测量。要逼近纯 C，反馈、重置和检查都放在 C 内。
+
+> **实用性判定**　固定 Controller 上的两类高频路径达到目标。任意 DSL、复杂回调、持久缓存、发布 wheel 与完整错误回放仍需补足。
+
+<small>2026-12-16　·　两次独立宿主矩阵，九个默认环境各 18 组。编译耗时与吞吐分别验收。</small>
+
+%%
+
+# 工厂统一准备，运行方式按负载选择
+
+{{figure:architecture}}
+
+## 同一调用者可以使用两端
+
+`SimulationRuntimeBase` 规定事件、输入、`CycleResult`、配置、变量、参数、最近输入和错误状态。`SupportsBoundStep` 是可选能力。无需把 `backend` 一直传给业务函数，工厂只选一次编译器。
+
+```python
+factory = CompiledSimulationFactory(controller_model()).prepare()
+rt = factory.create(input_source={"fault": 0, "requested": 0})
+rt.cycle()
+rt.cycle(["Controller.Start"])
+step = rt.bind_step("motor", event_choices=("Controller.Start", "Controller.Stop"))
+motor = step((0, 1, -1))
+report = factory.run_cases(seed=905041, cases=64, length=128)
+assert rt.cycle_count == 3
+```
+
+本例三列是 fault、requested、事件槽。−1 表示无事件。普通调用和绑定共享状态，独立批次不改动该实例。实际运行方式见[可执行示例](example.py)与[统一接口](simulation_contract.py)。
+
+%%
+
+# 自定义编译器可以自由到什么程度
+
+常用路径只需传一个参数。路径以独立 argv 传递，保留空格。固定子命令、缓存包装器、编译参数和整套 SDK 分开表达。用户指定的路径失效时保留错误。
+
+```python
+from pathlib import Path
+from toolchain import CompilerSpec
+from compiled_simulation import CompiledSimulationFactory, controller_model
+
+model = controller_model()
+custom = CompiledSimulationFactory(
+    model, compiler=Path("/opt/LLVM 20/bin/clang")
+)
+toolchain = CompilerSpec(
+    toolchain_file=Path("/opt/sdk/native.cmake"),
+    launcher=("/opt/bin/ccache",),
+)
+sdk = CompiledSimulationFactory(model, compiler=toolchain)
+```
+
+| 请求 | 进入 CMake 的方式 |
+| --- | --- |
+| 省略或 `"auto"` | 显式环境优先，然后探测系统编译器，最后才用 pip Zig |
+| `"system"` | 使用系统，不自动选择 pip Zig |
+| `"gcc-15"`、`"clang"`、`"cl"` | 在调用环境中定位程序。也可直接提供绝对路径 |
+| `"zig"` 或 `(path, "cc")` | 前者指定当前 Python 环境里的 Zig，后者指定任意安装位置 |
+| `CompilerSpec` | 提供 SDK 文件或编译器，另传 launcher、编译与链接选项 |
+
+## 失败必须能归因
+
+- Windows ARM64 的默认 `cc.exe` 产出 x64 DLL，加载报 193。CMake 在选择阶段用小型 DLL 做本机校验，找到 ARM64 Clang。显式选择 x64 GCC 则直接失败。
+- Windows 的外置 Clang 需能找到配套资源编译器。用 `CMAKE_PROGRAM_PATH` 加入驱动目录。MSVC 仍需要 Visual Studio 开发环境和 SDK。
+- macOS 的 `/usr/bin/gcc` 可能进入 Apple Clang。实测另外覆盖 Homebrew GCC 15，以及带空格、未加入 PATH 的外置 Clang。
+- 模型语法、链接和加载出错时保留故障。遇到不支持的仿真能力，在改变模型状态前拒绝请求。用户可以显式选择 Python 做诊断。
+
+> [选择器实测](data/selection.csv)　110 次原生请求中 108 次成功。另两次均为显式指定架构错误的编译器，按预期拒绝。
+
+%%
+
+# 逐拍调用与随机批量的绝对成本
+
+第二轮 9 个默认配置。时间越低越好。原 Python 是 8,192 拍前缀，单位为 μs。其余列以 ns 计时。表内每组绝对数用耗时中位数。
+
+{{table:runtime}}
+
+## 独立远端长测
+
+单核固定在 Xeon Platinum 8581C 上。每类采用 ABBA 顺序，每种方法各执行两次。连续反馈一次一亿拍，独立随机批次一次一百万例，每例 128 拍。
+
+{{table:remote}}
+
+## 要求更严时还有多少组合达标
+
+同时检查每组吞吐比的中位数和累计吞吐。两项都达到要求才计入。跨机器绝对速度会变，结论按同机配对统计。
+
+{{table:gate}}
+
+<small>第二轮的 27 组覆盖九个平台，每个平台三种编译选择。完整数据包含所有版本与低分组。</small>
+
+%%
+
+# 真实接口用了多少时间
+
+`cycle` 的兼容接口仍生成对象、规范化事件并提供状态映射。绑定入口直接返回一个标量。两者在同一实例上互通。下表每种方式取 3 轮 × 8,192 拍的中位数。
+
+{{table:api}}
+
+## 同样的状态能否重现
+
+每个环境至少核对 4,096 拍，半数用兼容调用，半数用绑定。对 256 个前缀做稳定配置热启动，检查 10 类非法请求。旧实例执行途中加载交换区域顺序的新模型，另一批随机用例结束后，旧实例还能从原位继续并与 Python 参考一致。
+
+## 一项需要保留的风险
+
+Intel Mac 强制 Zig 的一个连续批量样本只有纯 C 的 53.3%。原样复跑后，连续批恢复，但逐拍交互显著下降。表中的两个数分别为逐轮比值中位数和累计比值，单位为 %。
+
+{{table:repeat}}
+
+> 同一台复跑机器上，默认 Apple Clang 三项累计都高于 95%。建议保留系统优先和明确的工具链身份，不把 Zig 当作所有平台的默认首选。
+
+<small>Win 11 ARM64 的完整接口使用 x64 Python。原生 ARM64 的模型库与原生绑定覆盖在第 4 页。</small>
+
+%%
+
+# 复用构建工程能省下多少时间
+
+{{figure:compile}}
+
+## 同库直接编译作为参照
+
+比较换模型的耗时。第一组选 21 种环境和工具链，各 5 轮。第二组固定 17 种组合，各 7 轮，四条路径先后顺序打乱，并强制每次链接输出不同标记。两项比值必须同时达标。
+
+{{table:compile_gate}}
+
+推荐由 CMake 生成构建图。单翻译单元和已知驱动可经 Ninja 直接启动生成的单命令规则。用户自带 SDK、launcher 或特殊编译参数时，保留常规动态库目标。
+
+> **同模型优先复用。** 第二轮已知文件从加载到首拍为 0.09–6.18 ms，已加载后的底层状态分配、绑定和首拍约 2–8 μs。这些数字未包含实际缓存查找及制品验证。
+
+%%
+
+# 首次使用 Zig 的成本
+
+每次使用独立空缓存，轮换三条路径的顺序，每项 3 轮。直接纯 C 构建未插桩的独立程序。直接同库与 CMake 两列针对相同动态库。比例为耗时，越低越好。
+
+{{table:cold}}
+
+## 让 CMake 直接生成已知 Zig 规则
+
+固定 Zig、固定参数、单个 C 入口文件，免去重复的语言探测。保留 CMake 的选择权。每条路径跑 4 次，独立空缓存。以下数字与同一行的直接驱动配对。
+
+{{table:quick}}
+
+**受控目标 9/9 组在直接编译同库的 110% 内。** 优化组 Windows 仍需 24–38 秒。两组分配到不同 runner，不能把绝对秒数相减计算优化收益。
+
+Windows 上 Zig 自身的空缓存首次编译耗时很长。Windows 2025 的普通构建由约 48 秒降到复用 Zig 缓存后的约 2 秒。正式产品应允许在 fuzz 前显式准备并复用模型库。
+
+<small>GitHub 的受控试验强制 Zig。最后的离线 slim 在无系统编译器的真实容器中使用自动兜底。两组结果保持独立。</small>
+
+%%
+
+# 安装成本和交付边界
+
+默认安装保持不变。建议 `[native]` 只增加通用绑定、CMake 和 Ninja，适合已经有系统编译器的人。`[compiled]` 再带 pip Zig，仍让 CMake 先选系统候选。下面仅统计工具 wheel。
+
+{{table:wheels}}
+
+<small>下载量按十进制 MB，解包按 MiB。未包含 pyfcstm、原有依赖、编译缓存及通用绑定。上述 extra 仍为建议。</small>
+
+## 有哪些安装证据
+
+- 在全新 Debian slim x64 和 ARM64 镜像，使用发布的 pyfcstm 0.8.0，离线提取 C 模板并重新渲染。先验证缺编译器会报错，再装 Zig，自动完成原生准备与接口测试。
+- 七个 Python Docker 组合通过原生测试，覆盖 3.7、3.12、3.14，Debian 和 Alpine。Python 3.7 在完整镜像预制扩展，避免 slim 上缺少开发头文件。
+- Alpine 的完整 Python 安装与 Windows ARM64 原生 Python 的 Z3 依赖仍需解决。老 Windows、旧 macOS 和完整 Python 支持矩阵需要单独验收。
+
+两版 macOS 工具链对照中，Zig 0.16.0 和 0.17.1 均通过三种宿主。当前实验对 macOS 采用 0.17.1，Windows 与 Linux 采用 0.15.2。Windows 有可用系统编译器时优先使用。
+
+## 产品化下一步
+
+把模板 ABI 生成扩展到任意允许模型，明确不支持的能力。增加用户私有的二进制缓存、首错证据、随机种子重放、分片和取消测试。数值语义问题由原模板层统一修复。
+
+> [可运行仓库](README.md)　·　[完整方案](docs/design.md)　·　[实测与复跑](docs/measurements.md)　·　[原始记录](data/runs.json)　·　[上游议题](https://github.com/HansBug/pyfcstm/issues/635)

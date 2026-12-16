@@ -1,0 +1,128 @@
+{
+  "selection": {
+    "conclusion": "success",
+    "head_sha": "35994b0e50d9ac0ab84a7406f645d4d91ba4d487",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49745433900",
+    "id": 49745433900,
+    "name": "Native toolchain experiments",
+    "path": ".github/workflows/platform.yml",
+    "status": "completed"
+  },
+  "first": {
+    "conclusion": "failure",
+    "head_sha": "35994b0e50d9ac0ab84a7406f645d4d91ba4d487",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49745436393",
+    "id": 49745436393,
+    "name": "Native runtime and binding timings",
+    "path": ".github/workflows/hosts.yml",
+    "status": "completed"
+  },
+  "hosts": {
+    "conclusion": "success",
+    "head_sha": "fed58b5704f679d55277f8487d14028641c57fc0",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49747500181",
+    "id": 49747500181,
+    "name": "Native runtime and binding timings",
+    "path": ".github/workflows/hosts.yml",
+    "status": "completed"
+  },
+  "build": {
+    "conclusion": "success",
+    "head_sha": "35994b0e50d9ac0ab84a7406f645d4d91ba4d487",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49745433647",
+    "id": 49745433647,
+    "name": "Model build timings",
+    "path": ".github/workflows/compile.yml",
+    "status": "completed"
+  },
+  "single": {
+    "conclusion": "success",
+    "head_sha": "fed58b5704f679d55277f8487d14028641c57fc0",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49747575101",
+    "id": 49747575101,
+    "name": "One-command CMake target comparison",
+    "path": ".github/workflows/single.yml",
+    "status": "completed"
+  },
+  "api": {
+    "conclusion": "success",
+    "head_sha": "34e0699085cc23e165fb9f8cff175313da5b9639",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49746318074",
+    "id": 49746318074,
+    "name": "Common runtime API and native-only factory",
+    "path": ".github/workflows/interface.yml",
+    "status": "completed"
+  },
+  "apple": {
+    "conclusion": "success",
+    "head_sha": "34e0699085cc23e165fb9f8cff175313da5b9639",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49746318588",
+    "id": 49746318588,
+    "name": "macOS Zig and SDK validation",
+    "path": ".github/workflows/apple.yml",
+    "status": "completed"
+  },
+  "images": {
+    "conclusion": "success",
+    "head_sha": "097570fbb5ce66d935712c1b715158ea0e1c9bc9",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49744694054",
+    "id": 49744694054,
+    "name": "Offline image benchmarks",
+    "path": ".github/workflows/containers.yml",
+    "status": "completed"
+  },
+  "windows": {
+    "conclusion": "success",
+    "head_sha": "097570fbb5ce66d935712c1b715158ea0e1c9bc9",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49744693173",
+    "id": 49744693173,
+    "name": "Windows deployment probes",
+    "path": ".github/workflows/windows.yml",
+    "status": "completed"
+  },
+  "newer": {
+    "conclusion": "success",
+    "head_sha": "fed58b5704f679d55277f8487d14028641c57fc0",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49747496842",
+    "id": 49747496842,
+    "name": "Windows Zig startup with a newer wheel",
+    "path": ".github/workflows/newer.yml",
+    "status": "completed"
+  },
+  "package": {
+    "conclusion": "success",
+    "head_sha": "fed58b5704f679d55277f8487d14028641c57fc0",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49747496806",
+    "id": 49747496806,
+    "name": "End-to-end PyPI and offline slim environment",
+    "path": ".github/workflows/package.yml",
+    "status": "completed"
+  },
+  "cold": {
+    "conclusion": "success",
+    "head_sha": "e39193b50c1bfb327e5dbe59b7ac205c45a29de4",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49748456743",
+    "id": 49748456743,
+    "name": "Cold Zig caches and equivalent controls",
+    "path": ".github/workflows/cold.yml",
+    "status": "completed"
+  },
+  "repeat": {
+    "conclusion": "success",
+    "head_sha": "e39193b50c1bfb327e5dbe59b7ac205c45a29de4",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49748940363",
+    "id": 49748940363,
+    "name": "Native runtime and binding timings",
+    "path": ".github/workflows/hosts.yml",
+    "status": "completed"
+  },
+  "quick": {
+    "conclusion": "success",
+    "head_sha": "815aa712057b604ebb3fbdf1c844444666be8777",
+    "html_url": "https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49750388784",
+    "id": 49750388784,
+    "name": "Cold single-command Zig model with CMake selection",
+    "path": ".github/workflows/quick.yml",
+    "status": "completed"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "machine": "ARM64",
+  "runner": "20261207.238.1",
+  "label": "reference",
+  "trace": "047bea3020e967c99a5c553a448106c4847bb1a96c81fd200ca7a474dec9beac",
+  "ns": [
+    340190.5029296875,
+    338004.96826171875,
+    333190.36865234375
+  ],
+  "steps": 8192,
+  "total": 990
+}

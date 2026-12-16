@@ -1,0 +1,101 @@
+{
+  "label": "zig",
+  "setup_ms": 3153.34,
+  "init_ms": 803.67,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 775.929,
+      "digest": "11433889654924897029",
+      "retained": 773.939,
+      "pure": 754.287,
+      "pure_total": 911,
+      "configure": 139.801,
+      "fresh_build": 776.557,
+      "fresh": 916.358
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 759.932,
+      "digest": "17594366112865121284",
+      "configure": 139.15,
+      "fresh_build": 790.976,
+      "fresh": 930.126,
+      "retained": 797.389,
+      "pure": 780.679,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 784.353,
+      "digest": "11433889654924897029",
+      "retained": 818.328,
+      "pure": 773.143,
+      "pure_total": 911,
+      "configure": 142.28,
+      "fresh_build": 799.387,
+      "fresh": 941.6669999999999
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 806.464,
+      "digest": "17594366112865121284",
+      "retained": 818.496,
+      "configure": 142.81,
+      "fresh_build": 797.072,
+      "fresh": 939.8820000000001,
+      "pure": 757.086,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 771.419,
+      "digest": "11433889654924897029",
+      "pure": 762.713,
+      "pure_total": 911,
+      "retained": 793.548,
+      "configure": 149.88,
+      "fresh_build": 764.183,
+      "fresh": 914.063
+    }
+  ],
+  "selection": "explicit-zig",
+  "compiler": "/opt/hostedtoolcache/Python/3.12.16/arm64/lib/python3.12/site-packages/ziglang/zig",
+  "arg1": "cc",
+  "id": "Clang",
+  "version": "20.1.2",
+  "frontend": "GNU",
+  "os": "Linux",
+  "cpu": "aarch64",
+  "pointer": "8"
+}

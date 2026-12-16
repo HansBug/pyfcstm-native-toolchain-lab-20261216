@@ -1,0 +1,112 @@
+{
+  "steps": 4096,
+  "ordinary": 2048,
+  "bound": 2048,
+  "hot_starts": 256,
+  "positions": [
+    "Controller.Idle",
+    "Controller.Running{Safety: Watching, Motion: Off}",
+    "Controller.Running{Safety: Watching, Motion: On}"
+  ],
+  "unsupported_or_invalid": [
+    [
+      "trace",
+      "NotImplementedError"
+    ],
+    [
+      "diagnostics",
+      "NotImplementedError"
+    ],
+    [
+      "bad_event",
+      "SimulationRuntimeEventError"
+    ],
+    [
+      "two_kinds",
+      "NotImplementedError"
+    ],
+    [
+      "boolean",
+      "TypeError"
+    ],
+    [
+      "bad_binary",
+      "ValueError"
+    ],
+    [
+      "too_wide",
+      "OverflowError"
+    ],
+    [
+      "missing_field",
+      "TypeError"
+    ],
+    [
+      "unlimited_history",
+      "NotImplementedError"
+    ],
+    [
+      "same_name_foreign_event",
+      "SimulationRuntimeEventError"
+    ]
+  ],
+  "event_forms_checked": [
+    "root_path",
+    "relative_path",
+    "owned_event"
+  ],
+  "parent_unchanged": true,
+  "common_methods": [
+    "configuration",
+    "control_variables",
+    "current_state",
+    "cycle",
+    "error_info",
+    "input_source_error",
+    "is_ended",
+    "is_error_state",
+    "last_inputs",
+    "outputs",
+    "parameters"
+  ],
+  "continuity": {
+    "steps_before": 2048,
+    "steps_after": 2048,
+    "cases": {
+      "seed": 905041,
+      "cases": 64,
+      "length": 128,
+      "digest": "8211238959441333656"
+    }
+  },
+  "times_ns": {
+    "cycle_python": [
+      276624.953125,
+      278013.7004394531,
+      275142.3175048828
+    ],
+    "cycle_compiled": [
+      19140.923950195312,
+      19285.167114257812,
+      19170.283325195312
+    ],
+    "bound": [
+      294.0274658203125,
+      291.6561279296875,
+      292.6910400390625
+    ]
+  },
+  "build": {
+    "configure_ms": 300.679,
+    "build_ms": 1026.629,
+    "selection": "system-auto",
+    "compiler": "/usr/bin/cc",
+    "arg1": "",
+    "id": "GNU",
+    "version": "13.3.0",
+    "frontend": "GNU",
+    "os": "Linux",
+    "cpu": "x86_64",
+    "pointer": "8"
+  }
+}

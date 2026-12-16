@@ -1,0 +1,101 @@
+{
+  "label": "msvc",
+  "setup_ms": 5240.765,
+  "init_ms": 1173.262,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 481.73,
+      "digest": "11433889654924897029",
+      "retained": 531.096,
+      "pure": 626.819,
+      "pure_total": 911,
+      "configure": 560.466,
+      "fresh_build": 513.167,
+      "fresh": 1073.633
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 450.54,
+      "digest": "17594366112865121284",
+      "configure": 595.729,
+      "fresh_build": 567.533,
+      "fresh": 1163.2620000000002,
+      "retained": 553.28,
+      "pure": 614.221,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 455.046,
+      "digest": "11433889654924897029",
+      "retained": 520.494,
+      "pure": 612.278,
+      "pure_total": 911,
+      "configure": 586.546,
+      "fresh_build": 538.15,
+      "fresh": 1124.696
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 452.312,
+      "digest": "17594366112865121284",
+      "retained": 542.992,
+      "configure": 569.523,
+      "fresh_build": 535.496,
+      "fresh": 1105.019,
+      "pure": 616.627,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 456.586,
+      "digest": "11433889654924897029",
+      "pure": 621.472,
+      "pure_total": 911,
+      "retained": 532.686,
+      "configure": 580.532,
+      "fresh_build": 531.02,
+      "fresh": 1111.5520000000001
+    }
+  ],
+  "selection": "explicit",
+  "compiler": "C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/HostX64/x64/cl.EXE",
+  "arg1": "",
+  "id": "MSVC",
+  "version": "19.52.37029.0",
+  "frontend": "MSVC",
+  "os": "Windows",
+  "cpu": "AMD64",
+  "pointer": "8"
+}

@@ -1,0 +1,114 @@
+{
+  "python": "3.10.19",
+  "platform": "Linux-6.17.0-1022-gcp-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "runner": null,
+  "label": "sustained",
+  "configure_ms": 297.832,
+  "selection": "system-auto",
+  "compiler": "/usr/bin/cc",
+  "arg1": "",
+  "id": "GNU",
+  "version": "13.3.0",
+  "frontend": "GNU",
+  "os": "Linux",
+  "cpu": "x86_64",
+  "pointer": "8",
+  "build_ms": 1071.982,
+  "pure_ms": 994.186,
+  "bridge_configure_ms": 411.538,
+  "bridge_compiler": {
+    "selection": "system-auto",
+    "compiler": "/usr/bin/cc",
+    "arg1": "",
+    "id": "GNU",
+    "version": "13.3.0",
+    "frontend": "GNU",
+    "os": "Linux",
+    "cpu": "x86_64",
+    "pointer": "8"
+  },
+  "bridge_build_ms": 1269.91,
+  "load_first_step_ms": [
+    0.13282,
+    0.099117,
+    0.09424,
+    0.098883,
+    0.073974,
+    0.139415,
+    0.094534,
+    0.095071,
+    0.075503
+  ],
+  "instance_first_step_ns": [
+    3256.1328125,
+    3331.5322265625,
+    3195.5263671875,
+    3233.2275390625,
+    3226.16015625,
+    3233.4111328125,
+    3261.796875,
+    3244.69921875,
+    3254.90234375
+  ],
+  "trace": "047bea3020e967c99a5c553a448106c4847bb1a96c81fd200ca7a474dec9beac",
+  "steps": 100000000,
+  "cases": 1000000,
+  "length": 128,
+  "random_digest": "8211238959441333656",
+  "trials": [
+    {
+      "seed": 905041,
+      "order": [
+        "pure",
+        "batch",
+        "batch",
+        "pure",
+        "binding",
+        "reusable",
+        "reusable",
+        "binding",
+        "pure_cases",
+        "batch_cases",
+        "batch_cases",
+        "pure_cases"
+      ],
+      "hashes": {
+        "feedback": "12060563",
+        "random": "8148771289053358192"
+      },
+      "times": {
+        "pure": [
+          103.8197,
+          103.3607
+        ],
+        "batch": [
+          105.6671,
+          105.632
+        ],
+        "binding": [
+          242.77,
+          245.8912
+        ],
+        "reusable": [
+          244.6902,
+          245.6573
+        ],
+        "pure_cases": [
+          127.8661,
+          128.5307
+        ],
+        "batch_cases": [
+          130.0958,
+          129.9347
+        ]
+      },
+      "pure": 103.5902,
+      "batch": 105.64955,
+      "binding": 244.3306,
+      "reusable": 245.17374999999998,
+      "pure_cases": 128.1984,
+      "batch_cases": 130.01524999999998
+    }
+  ]
+}

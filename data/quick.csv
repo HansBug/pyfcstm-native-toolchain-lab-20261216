@@ -1,0 +1,10 @@
+system,zig,selection,rounds,direct_ms,cmake_ms,config_ms,over_direct_median_pct,over_direct_total_pct,over_direct_min_pct,over_direct_max_pct,source
+macos-15,0.17.1,explicit-zig,4,5154.3535,5043.3005,75.9095,91.51845,92.65397,86.5811,103.61588,data/raw/quick/quick-macos-15/quick.json
+macos-15-intel,0.17.1,explicit-zig,4,9714.434,8780.0975,138.5665,107.59682,97.96364,74.33404,108.97618,data/raw/quick/quick-macos-15-intel/quick.json
+macos-26,0.17.1,explicit-zig,4,5433.159,5858.615,115.9775,102.07257,102.80856,98.14122,110.01116,data/raw/quick/quick-macos-26/quick.json
+ubuntu-24.04,0.15.2,explicit-zig,4,2977.5185,2999.276,12.432,97.98877,97.8378,92.24112,103.4536,data/raw/quick/quick-ubuntu-24.04/quick.json
+ubuntu-24.04-arm,0.15.2,explicit-zig,4,2805.762,2851.205,12.9395,101.82131,102.27005,100.9414,104.48142,data/raw/quick/quick-ubuntu-24.04-arm/quick.json
+windows-11-arm,0.15.2,explicit-zig,4,35190.638,37653.9275,165.798,107.69393,106.54733,91.54716,120.60631,data/raw/quick/quick-windows-11-arm/quick.json
+windows-2022,0.15.2,explicit-zig,4,24707.912,24414.7625,40.3925,100.16944,100.10547,98.21378,101.95696,data/raw/quick/quick-windows-2022/quick.json
+windows-2025,0.15.2,explicit-zig,4,29978.9565,29220.2445,57.4495,98.88636,97.56777,88.31546,106.10719,data/raw/quick/quick-windows-2025/quick.json
+remote-slim,0.15.2,pip-zig-fallback,4,3824.891,3904.6145,116.641,102.04878,101.09743,95.83367,105.58607,data/raw/remote/quick.json

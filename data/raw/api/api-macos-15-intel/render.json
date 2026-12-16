@@ -1,0 +1,42 @@
+[
+  {
+    "swapped": false,
+    "parse_ms": 107.07921,
+    "render_ms": 789.535293
+  },
+  {
+    "swapped": true,
+    "parse_ms": 26.401099,
+    "render_ms": 711.35575
+  },
+  {
+    "swapped": false,
+    "parse_ms": 22.565759,
+    "render_ms": 958.483947
+  },
+  {
+    "swapped": true,
+    "parse_ms": 21.611428,
+    "render_ms": 773.03532
+  },
+  {
+    "swapped": false,
+    "parse_ms": 21.047464,
+    "render_ms": 635.874746
+  },
+  {
+    "swapped": true,
+    "parse_ms": 15.54224,
+    "render_ms": 570.440379
+  },
+  {
+    "swapped": false,
+    "parse_ms": 18.818679,
+    "render_ms": 668.753185
+  },
+  {
+    "swapped": true,
+    "parse_ms": 19.25597,
+    "render_ms": 669.734605
+  }
+]

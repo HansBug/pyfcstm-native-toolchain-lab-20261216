@@ -1,0 +1,101 @@
+{
+  "label": "homebrew",
+  "setup_ms": 2565.084,
+  "init_ms": 1470.861,
+  "trials": [
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 2077.74,
+      "digest": "11433889654924897029",
+      "retained": 1992.033,
+      "pure": 1762.145,
+      "pure_total": 911,
+      "configure": 971.709,
+      "fresh_build": 1865.11,
+      "fresh": 2836.819
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "fresh",
+        "retained",
+        "pure"
+      ],
+      "direct": 1513.682,
+      "digest": "17594366112865121284",
+      "configure": 724.908,
+      "fresh_build": 1145.513,
+      "fresh": 1870.4209999999998,
+      "retained": 1305.285,
+      "pure": 1380.623,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "retained",
+        "pure",
+        "fresh"
+      ],
+      "direct": 1155.66,
+      "digest": "11433889654924897029",
+      "retained": 1214.019,
+      "pure": 1156.555,
+      "pure_total": 911,
+      "configure": 762.353,
+      "fresh_build": 1157.626,
+      "fresh": 1919.9789999999998
+    },
+    {
+      "variant": "model",
+      "order": [
+        "direct",
+        "retained",
+        "fresh",
+        "pure"
+      ],
+      "direct": 1149.623,
+      "digest": "17594366112865121284",
+      "retained": 1196.187,
+      "configure": 734.381,
+      "fresh_build": 1129.672,
+      "fresh": 1864.0529999999999,
+      "pure": 1261.887,
+      "pure_total": 990
+    },
+    {
+      "variant": "swapped",
+      "order": [
+        "direct",
+        "pure",
+        "retained",
+        "fresh"
+      ],
+      "direct": 1113.559,
+      "digest": "11433889654924897029",
+      "pure": 1219.313,
+      "pure_total": 911,
+      "retained": 1843.628,
+      "configure": 1638.289,
+      "fresh_build": 2025.407,
+      "fresh": 3663.696
+    }
+  ],
+  "selection": "explicit",
+  "compiler": "/opt/homebrew/bin/gcc-15",
+  "arg1": "",
+  "id": "GNU",
+  "version": "15.3.0",
+  "frontend": "GNU",
+  "os": "Darwin",
+  "cpu": "arm64",
+  "pointer": "8"
+}

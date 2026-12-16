@@ -1,0 +1,77 @@
+{
+  "zig": "0.15.2",
+  "trials": [
+    {
+      "order": [
+        "direct",
+        "generated"
+      ],
+      "index": 0,
+      "direct": {
+        "configure_ms": 0.0,
+        "build_ms": 3574.82,
+        "total_ms": 3574.82
+      },
+      "generated": {
+        "selection": "pip-zig-fallback",
+        "configure_ms": 119.863,
+        "build_ms": 3654.649,
+        "total_ms": 3774.5119999999997
+      }
+    },
+    {
+      "order": [
+        "generated",
+        "direct"
+      ],
+      "index": 1,
+      "generated": {
+        "selection": "pip-zig-fallback",
+        "configure_ms": 109.221,
+        "build_ms": 3664.601,
+        "total_ms": 3773.822
+      },
+      "direct": {
+        "configure_ms": 0.0,
+        "build_ms": 3744.227,
+        "total_ms": 3744.227
+      }
+    },
+    {
+      "order": [
+        "direct",
+        "generated"
+      ],
+      "index": 2,
+      "direct": {
+        "configure_ms": 0.0,
+        "build_ms": 3905.555,
+        "total_ms": 3905.555
+      },
+      "generated": {
+        "selection": "pip-zig-fallback",
+        "configure_ms": 113.419,
+        "build_ms": 3921.298,
+        "total_ms": 4034.7169999999996
+      }
+    },
+    {
+      "order": [
+        "generated",
+        "direct"
+      ],
+      "index": 3,
+      "generated": {
+        "selection": "pip-zig-fallback",
+        "configure_ms": 122.218,
+        "build_ms": 4161.11,
+        "total_ms": 4283.3279999999995
+      },
+      "direct": {
+        "configure_ms": 0.0,
+        "build_ms": 4469.544,
+        "total_ms": 4469.544
+      }
+    }
+  ]
+}

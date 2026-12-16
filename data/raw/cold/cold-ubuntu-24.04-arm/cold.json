@@ -1,0 +1,74 @@
+{
+  "zig": "0.15.2",
+  "trials": [
+    {
+      "order": [
+        "plain",
+        "shared",
+        "cmake"
+      ],
+      "index": 0,
+      "plain": {
+        "configure_ms": 0.0,
+        "build_ms": 2103.1,
+        "total_ms": 2103.1
+      },
+      "shared": {
+        "configure_ms": 0.0,
+        "build_ms": 2009.442,
+        "total_ms": 2009.442
+      },
+      "cmake": {
+        "configure_ms": 2097.303,
+        "build_ms": 513.894,
+        "total_ms": 2611.197
+      }
+    },
+    {
+      "order": [
+        "shared",
+        "cmake",
+        "plain"
+      ],
+      "index": 1,
+      "shared": {
+        "configure_ms": 0.0,
+        "build_ms": 2011.615,
+        "total_ms": 2011.615
+      },
+      "cmake": {
+        "configure_ms": 2078.504,
+        "build_ms": 512.612,
+        "total_ms": 2591.116
+      },
+      "plain": {
+        "configure_ms": 0.0,
+        "build_ms": 1998.097,
+        "total_ms": 1998.097
+      }
+    },
+    {
+      "order": [
+        "cmake",
+        "plain",
+        "shared"
+      ],
+      "index": 2,
+      "cmake": {
+        "configure_ms": 2059.013,
+        "build_ms": 512.989,
+        "total_ms": 2572.002
+      },
+      "plain": {
+        "configure_ms": 0.0,
+        "build_ms": 2003.944,
+        "total_ms": 2003.944
+      },
+      "shared": {
+        "configure_ms": 0.0,
+        "build_ms": 1979.119,
+        "total_ms": 1979.119
+      }
+    }
+  ]
+}

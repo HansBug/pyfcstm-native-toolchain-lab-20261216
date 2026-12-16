@@ -1,0 +1,143 @@
+# 跨平台实测 · 编译、逐拍交互和随机测试
+
+[设计与可运行接口](design.md) · [原始样本](../data/raw/) · [样本校验和](../data/SHA256SUMS) · [汇总程序](../summarize.py) · [表格生成](../report_tables.py)
+
+**结论。** 对固定 Controller 的长时间测试，可以用专用原生工厂。Python 每拍决策时用绑定方法。独立用例尽量在 C 内执行。普通 `cycle` 保留兼容能力，它仍有字典、事件和返回对象成本。第一次准备耗时随系统工具链和缓存差异很大，尤其需要在 Windows 的空 Zig 缓存上单独预算。
+
+![默认工具链两轮累计吞吐](figures/throughput.svg)
+
+## 怎么读这些数字
+
+以[原提案的验收建议](https://github.com/HansBug/pyfcstm/issues/635#issuecomment-7761506858)为比较口径。每个比值单元格按「逐轮比值中位数 / 累计比值」排列，单位为 %。吞吐等于参照耗时除以候选耗时，越高越好。编译开销等于候选耗时除以参照耗时，越低越好。两个数字都达线才计入通过数。门槛用于设计讨论，不能视为产品保证。
+
+{{gate}}
+
+- [第一轮](https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49745436393)和[第二轮](https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49747500181)各有九个平台。第一轮 macOS 26 的强制 Zig 失败，因此总任务为红色。其 Apple Clang 默认路径和其他八个环境的默认数据均通过摘要检查。第二轮更新了 macOS 的 Zig，27 个组合都完成了正确性校验。所有执行和时钟测量只发生在 GitHub 托管 runner 和一台独立远端 Linux 机器上。
+- 每个默认工具链每轮有 9 组，每个指定工具链有 7 组。每组使用相同种子，随机排列三类实验，各类内部按 ABBA 或 BAAB 顺序交替。两次同方法的耗时取均值。连续负载每次 1,048,576 拍，随机批每次 16,384 例 × 128 拍。逐组中位数和累计吞吐都从原始记录计算，未做异常值剔除。
+- 组合的绝对 ns/拍取逐组耗时中位数。两个中位数相除不等于比值的中位数。原 Python 参考在单独的 8,192 拍前缀上测 5 次，使用相同反馈规则，关闭历史，预先准备输入映射。跨机器的绝对数值受托管环境影响，主要结论以同机配对为准。
+- 模型是两个按顺序执行的并行区域 Safety 和 Motion。初始空拍和 Start 后运行。直接纯 C 程序使用未经观测插桩的内置模板。通用绑定、模型专用扩展和批量模型库含输入域、结束状态、事件与状态观测逻辑。代码见 [C 闭环](../workload.c)、[绑定层](../model/driver.c) 和 [Python 计时](../bench.py)。
+- 普通反馈由前一拍 motor 与索引决定下一行，输入表有 4,096 行。逐拍绑定由 Python 选择完整输入元组并收到标量输出。C 批量一次进入动态库，C 内完成同样的反馈循环。直接纯 C 使用进程内单调时钟，不计进程启动。长反馈用输出和防止优化，同时核对 8,192 拍完整输出的 SHA-256。
+- 随机批逐例初始化，独立派生 32 位种子，逐拍用 xorshift32 产生新输入和事件，下一拍请求与上一拍输出相关，滚动哈希覆盖所有 motor 输出。每个批次与独立 C 核对，另以 Python 跑 64 例 × 128 拍作为基准。实际应用的任意 Python 回调、全量日志、覆盖收集和失败缩减不在本计时内。
+
+## 1 · 九种默认环境
+
+{{pooled}}
+
+[两轮合并 CSV](../data/defaults.csv)依每个平台拼接 18 对样本。[分轮和可选编译器 CSV](../data/runtime.csv)保留各自的计时、极值、版本及原始文件路径。第二轮的绝对耗时如下。
+
+{{runtime}}
+
+Win 11 ARM64 这一行是原生 ARM64 Python 加载 C 代码，使用预先固定的 Python 摘要。该行没有原生 ARM64 的 `SimulationRuntime` 实时对照。完整接口另在同型号 Windows ARM runner 上用 x64 Python 验证，不混算两种架构。
+
+### 真实 API 的代价
+
+{{api}}
+
+[接口数据](../data/interface.csv)每个环境校验 4,096 拍，两种路径各 2,048 拍，另做 256 个热启动和 10 类拒绝检查。额外计时各跑 3 轮 × 8,192 拍，统一读取 motor。单步兼容调用包含 `CycleResult` 和变量读取，绑定只取出一个标量。两类宿主数据的 runner、计时窗口及绑定调用方式并不完全相同，各表只在本行内做性能比较。解析和渲染是两个区域顺序交替后的中位数，只包含 DSL 解析和生成 `machine.c/h`，不含完整产品的额外 ABI 生成。
+
+### 独立远端长测
+
+Ubuntu x64，Xeon Platinum 8581C，单进程固定一颗逻辑 CPU，CPython 3.10，GCC 13.3。每类 ABBA 中每种方法重复两次，两次使用同一种子作配对。100 万例代表单次独立用例数。这里不把重复计时次数当成新用例。
+
+{{remote}}
+
+[长测的每次计时和哈希](../data/raw/remote/sustained.json) · [接口对照](../data/raw/remote/interface.json)。已装好实验工具时，可在独立工作目录执行 `python bench.py sustained --paired --steps 100000000 --cases 1000000 --repeats 1`。
+
+## 2 · 所有指定编译器
+
+{{all}}
+
+第二轮 macOS 选择 Zig 只编译模型和原生基准，Python 扩展由 Apple Clang 构建。该行逐拍比值是与平台专用绑定的横向对照，包含两种编译器的差异。其他平台的同一行通常使用相同编译器，详见 CSV 中的 `bridge` 列。`GNU` 在 Windows 默认环境指 MinGW。仅看程序名字不足以把 macOS 的 `gcc` 归为 GNU GCC。
+
+### Intel Mac 与 Zig 的独立复跑
+
+{{repeat}}
+
+第二轮的连续批量在最后一组跌到 53.3%，这一组平均每拍纯 C 约 176 ns、动态库约 331 ns。保留全部样本，并在[新的同标签 runner](https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49748940363)原样复跑。复跑不替换首次结果，不计入 27 组的通过数。该次 Zig 连续批回到 95.5%，但逐拍绑定累计降为 79.8%。同机 Apple Clang 默认三项都高于 95%，Homebrew GCC 的随机批逐组中位数只有 89.0%。因此保留 Intel Mac 上自选工具链的性能风险，不能从单次通过推断稳定达标。现有数据不足以将波动归因于特定编译器或机器负载。
+
+## 3 · 编译耗时
+
+![首次和复用构建](figures/compile.svg)
+
+不同问题要使用不同的参照。直接调用编译器生成相同动态库能隔离构建管理开销。未经插桩的模板生成独立可执行程序，衡量用户熟悉的原生路径，但 DLL 与可执行程序的链接和导出成本不相同。两种口径同时列出。
+
+{{compile_gate}}
+
+每次交替更新正常区域顺序与反向顺序。两个模型分别产生 `17594366112865121284`、`11433889654924897029`，每次构建后复制到独立路径加载并验证，避免文件锁和重复加载旧产物。配置、编译及链接计时不含源码复制、下载、渲染、安装 Python 扩展和事后数值校验。
+
+### 普通 CMake 工程与直接编译
+
+下表均为 ms。[第一项构建对照](../rebuild.py)每组 5 轮，第一列的首次值是该任务首次准备的单次观测。新工程会重做配置，复用工程只执行 `cmake --build`，直接同库由同一编译器一步完成编译与链接。此轮 macOS Zig 为 0.15.2，SDK 为 macOS 15 系列。
+
+{{build}}
+
+### CMake 还能否进一步压缩重编译时间
+
+[第二项构建对照](../single.py)每组 7 轮。让 CMake 声明一个[单次编译链接目标](../single.cmake)，分别由 `cmake --build` 和直接调用 CMake 生成的 Ninja 规则启动。控制组仍测常规动态库目标和直接编译同库，四条路径的顺序按轮打乱。每轮每条路径写入不同的导出标记，加载后检查 28 个标记，阻止跨目标借用编译结果。早期没有独立标记的试跑不参与统计。
+
+{{single}}
+
+**建议只在条件明确时启用。** 这次 CMake 仍管理选择与生成，Ninja 直接执行它生成的规则。测试只覆盖固定 ABI、固定优化参数、单个翻译单元和已知编译器。自定义 toolchain、launcher、额外参数及复杂依赖走常规目标，不把未识别的选项静默丢掉。两轮构建的 runner 与编译器版本存在差异，判断此项优化只看同组的四列。
+
+### 空 Zig 缓存
+
+[冷启动对照](../cold.py)每个平台 3 轮，三条路径轮换首尾顺序。每次使用独立且为空的全局和本地 Zig 缓存。系统文件缓存与机器负载不可控。控制项分别直接生成未插桩的纯 C 可执行程序、直接生成等价模型库和由 CMake 配置并构建同库。[独立原始数据](../data/raw/cold/)
+
+{{cold}}
+
+普通目标在三种 Windows 环境相对直接同库的两项开销都低于 10%。耗时绝对值依然很高，约 41–57 秒。其余五种环境的相对开销超出了该线。Windows 2025 上直接生成未插桩纯 C 程序本身就要约 41.75 秒。
+
+### 受控的 Zig 首次构建优化
+
+[额外试验](../quick.py)只在 CMake 明确选中了随包 Zig 后启用[固定命令规则](../zig_model.cmake)。保持 `project(... LANGUAGES NONE)`，CMake 已经知道打包的编译器、源文件、目标和完整选项，生成 Ninja 规则即可。不再单独用 `enable_language(C)` 探测一遍这个已知驱动。每项四轮，直接驱动和 CMake 交替先后次序，八次使用独立的空 Zig 缓存。
+
+{{quick}}
+
+八个宿主环境及离线容器共 9 项，两项开销均不超过直接编译同库的 110%。同一组的 Windows 模型准备仍需约 24–38 秒。它与常规目标试验使用不同 runner，不能把两张表里的绝对秒数相减当成优化收益。
+
+GitHub 上强制选择 Zig，以便在系统已有编译器时也能测空缓存。独立远端的 `python:3.12-slim` 容器断网且没有系统编译器，用 `auto` 验证真正的最后候选。已预装的 Python 工具在带空格路径中。该路径只是一项受限构建对照，未覆盖复杂 SDK、launcher、跨架构或自定义标志。正式实现需核对编译配方及 ABI，条件不满足时在生成规则前选择标准目标。
+
+[普通 Windows 终端](../windows_startup.py)的另一项试验保留 Zig 缓存但每次重建工程。两个版本使用不同 runner，不能把差异全部归因于版本。
+
+{{starts}}
+
+显式指定 `-target ...-windows-msvc` 的额外尝试不计入成功的 GNU 目标。旧版 Zig 在本次 CMake 链接命令下拒绝了 `/MANIFEST:EMBED`。不建议把这个选项作为 Windows 的默认加速手段。
+
+### 已知制品的加载耗时
+
+{{load}}
+
+从已知模型文件副本 `CDLL` 加载到绑定并执行第一拍，每项 9 次。已加载场景对 1,024 次底层状态分配、复位、绑定和首拍取平均，再取 9 组中位数。没有计算生产缓存索引、指纹校验、磁盘复制或完整高级工厂开销。它能说明复用的价值，不能当作完整缓存命中延迟。
+
+## 4 · 环境、安装和失败边界
+
+### 断网容器
+
+{{images}}
+
+[七个镜像的原始数据](../data/raw/images/)和[镜像试验脚本](../.github/workflows/containers.yml)可交叉核对。镜像名和架构见各目录的 `image.txt`。测试阶段根文件系统只读、网络禁用，未映射端口。每项为 7 轮 × 1,048,576 拍，一轮内随机排列各调用方式，不与宿主的 ABBA 数据混合。3.7 slim 的头文件依赖 `crypt.h`，用完整 Bullseye 镜像预制 CPython 模块，再将其只读挂载进 slim。
+
+**额外的端到端安装验证。** [两种架构的 Debian slim](../data/raw/package/)从 PyPI `pyfcstm==0.8.0` 和已下载的 wheelhouse 离线安装。发布者侧只预制通用 CPython 模块。客户端从包内提取 C 模板，重新渲染两个模型并比较文件，验证缺编译器的报错，再离线装 Zig，完成自动选择、编译、加载和完整接口检查。x64 和 ARM64 的准备耗时约为 4.35、3.99 秒。这只验证发布组合，尚无正式 `pyfcstm[compiled]` extra 或绑定 wheel。
+
+Alpine 覆盖原生层，未证明全量 Python 包可通过 pip 安装。[Z3 4.15.4.0 发行物](https://pypi.org/project/z3-solver/4.15.4.0/#files)未提供 Windows ARM64 和 musllinux 对应 wheel。Windows ARM64 额外通过了 [x64 Python 兼容运行](../data/raw/windows/emulated-x64/)。保留默认系统选择，用户有可用 GCC、Clang 或 MSVC 时无需再装 Zig。
+
+### 选择器与负例
+
+- [选择器矩阵](../data/selection.csv)覆盖七个宿主标签、十个普通或开发者终端环境，110 条原生构建请求中 108 条成功。两条拒绝都来自 ARM64 Windows 显式选到 x64 GCC。另逐环境执行 6 次无效选项检查和 1 次模型编译错误检查。
+- [Windows ARM64 的 PE 记录](../data/raw/selection/probe-windows-11-arm/default.json)展示了如何在选定系统编译器前识别不匹配架构。三种 Windows 普通终端还在受限 PATH 下自动选用 Zig 成功。runner 仍装有系统 SDK。
+- Xcode 的分发程序不能随意改名。外部路径用实际 Clang 和带空格目录测试。GNU 路径另测 Homebrew GCC 15。Windows 移除 LLVM 的搜索路径后，CMake 还需要找到资源编译器，增加同目录 `CMAKE_PROGRAM_PATH` 后通过。
+- 旧版 Zig 在 [macOS 15 ARM64](https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49743495892/job/153237508238) 和 [Intel](https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49743495892) runner 链接 CPython `-bundle` 时崩溃，在 [macOS 26 SDK](https://github.com/HansBug/pyfcstm-native-toolchain-lab-20261216/actions/runs/49745436393/job/153243828068) 上还遇到 `_bzero` 等未定义符号。[更新版本的对照](../data/raw/apple/)用 Apple Clang 预制 Python 模块，分别使用 `0.16.0` 和 `0.17.1` 编译模型。两版都通过三种 macOS 配置，运行速度仍以各自实测为准。
+
+### 安装体积
+
+{{wheels}}
+
+按 [CMake](https://pypi.org/project/cmake/3.31.10/)、[Ninja](https://pypi.org/project/ninja/1.11.1.4/) 和 [Zig](https://pypi.org/project/ziglang/0.17.1/) 的[逐文件哈希及大小](../tool-wheels.csv)计算。基础含 CMake 和 Ninja，完整再加 Zig。MB 按 10⁶ 字节，解包 MiB 按 2²⁰ 字节。未计 pyfcstm 本身、原依赖、可选绑定 wheel、文件系统占用和编译缓存。Python 3.7 还需[元数据兼容包](../metadata-py37.txt)。
+
+## 5 · 审计和复现
+
+{{sources}}
+
+这些工作流均为手工触发。Actions 产物可能按保留期失效，表中链接指向保存在仓库中的原始数据。[汇总索引](../data/runs.json)记录提交与工作流地址。另有 [SSH 长测](../data/raw/remote/)。
+
+在仓库根执行 `python summarize.py` 校验原始文件的 SHA-256、配对哈希、程序差异和构建标记，重建 CSV。运行 `python figures.py` 与 `python report_tables.py` 重建图和本文。实验代码仅用于自有、可信的测试输入。所有数据均为指定 Controller 的实测，不外推到任意模型、旧版 Windows、无 SDK macOS、任意宿主 ABI 或生产环境。

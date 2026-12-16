@@ -1,0 +1,12 @@
+group,system,compiler,timing_steps,consistency_steps,hot_starts,invalid_inputs,config_build_ms,cycle_python_ns,cycle_compiled_ns,bound_ns,cycle_gain,binding_gain,parse_ms,render_ms,source
+api,api-macos-15,AppleClang,8192,4096,256,10,881.513,127805.18091,8729.00903,192.22522,14.64143,664.87208,4.237,121.4365,data/raw/api/api-macos-15/interface.json
+api,api-macos-15-intel,AppleClang,8192,4096,256,10,3442.311,820866.39868,68446.53503,831.19177,11.99281,987.57763,21.32945,690.54518,data/raw/api/api-macos-15-intel/interface.json
+api,api-macos-26,AppleClang,8192,4096,256,10,1050.584,123798.37549,8879.4657,197.00122,13.9421,628.41426,4.08558,118.92687,data/raw/api/api-macos-26/interface.json
+api,api-ubuntu-24.04,GNU,8192,4096,256,10,1327.308,276624.95312,19170.28333,292.69104,14.42988,945.10906,8.69627,240.16751,data/raw/api/api-ubuntu-24.04/interface.json
+api,api-ubuntu-24.04-arm,GNU,8192,4096,256,10,1263.665,160530.22217,12847.61499,257.46448,12.49494,623.50435,6.47408,178.65652,data/raw/api/api-ubuntu-24.04-arm/interface.json
+api,api-windows-11-arm,GNU,8192,4096,256,10,5719.368,552053.35693,49601.0376,1007.33643,11.12988,548.03276,22.44765,696.3201,data/raw/api/api-windows-11-arm/interface.json
+api,api-windows-2022,GNU,8192,4096,256,10,2445.152,138644.22607,8241.87012,178.25928,16.82194,777.76724,4.5574,120.1586,data/raw/api/api-windows-2022/interface.json
+api,api-windows-2025,GNU,8192,4096,256,10,2632.087,129677.92969,7753.14941,178.71094,16.72584,725.62951,4.6262,119.20585,data/raw/api/api-windows-2025/interface.json
+package,package-ubuntu-24.04,Clang,8192,4096,256,10,4349.58,231916.31091,15781.64978,253.14734,14.69531,916.13174,7.58267,181.78867,data/raw/package/package-ubuntu-24.04/interface.json
+package,package-ubuntu-24.04-arm,Clang,8192,4096,256,10,3986.98,147470.05688,12498.21228,250.10437,11.79929,589.63407,6.50643,153.79993,data/raw/package/package-ubuntu-24.04-arm/interface.json
+remote,remote,GNU,8192,4096,256,10,1347.281,271485.51245,17411.39172,257.14624,15.59241,1055.7631,,,data/raw/remote/interface.json

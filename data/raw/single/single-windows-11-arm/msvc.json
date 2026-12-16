@@ -1,0 +1,161 @@
+{
+  "label": "msvc",
+  "trials": [
+    {
+      "index": 0,
+      "variant": "swapped",
+      "order": [
+        "model",
+        "generated",
+        "direct",
+        "single"
+      ],
+      "model": 638.728,
+      "digest": "11433889654924897029",
+      "generated": 519.162,
+      "direct": 475.693,
+      "single": 548.942,
+      "markers": {
+        "model": 1000,
+        "generated": 1001,
+        "direct": 1002,
+        "single": 1003
+      }
+    },
+    {
+      "index": 1,
+      "variant": "model",
+      "order": [
+        "model",
+        "single",
+        "direct",
+        "generated"
+      ],
+      "model": 617.423,
+      "digest": "17594366112865121284",
+      "single": 537.947,
+      "direct": 474.005,
+      "generated": 517.747,
+      "markers": {
+        "model": 2000,
+        "single": 2001,
+        "direct": 2002,
+        "generated": 2003
+      }
+    },
+    {
+      "index": 2,
+      "variant": "swapped",
+      "order": [
+        "single",
+        "generated",
+        "direct",
+        "model"
+      ],
+      "single": 543.576,
+      "digest": "11433889654924897029",
+      "generated": 520.207,
+      "direct": 485.883,
+      "model": 635.455,
+      "markers": {
+        "single": 3000,
+        "generated": 3001,
+        "direct": 3002,
+        "model": 3003
+      }
+    },
+    {
+      "index": 3,
+      "variant": "model",
+      "order": [
+        "single",
+        "model",
+        "direct",
+        "generated"
+      ],
+      "single": 596.269,
+      "digest": "17594366112865121284",
+      "model": 634.322,
+      "direct": 480.518,
+      "generated": 532.132,
+      "markers": {
+        "single": 4000,
+        "model": 4001,
+        "direct": 4002,
+        "generated": 4003
+      }
+    },
+    {
+      "index": 4,
+      "variant": "swapped",
+      "order": [
+        "single",
+        "model",
+        "direct",
+        "generated"
+      ],
+      "single": 554.346,
+      "digest": "11433889654924897029",
+      "model": 635.124,
+      "direct": 469.968,
+      "generated": 522.477,
+      "markers": {
+        "single": 5000,
+        "model": 5001,
+        "direct": 5002,
+        "generated": 5003
+      }
+    },
+    {
+      "index": 5,
+      "variant": "model",
+      "order": [
+        "generated",
+        "direct",
+        "model",
+        "single"
+      ],
+      "generated": 515.527,
+      "digest": "17594366112865121284",
+      "direct": 474.9,
+      "model": 631.688,
+      "single": 550.685,
+      "markers": {
+        "generated": 6000,
+        "direct": 6001,
+        "model": 6002,
+        "single": 6003
+      }
+    },
+    {
+      "index": 6,
+      "variant": "swapped",
+      "order": [
+        "generated",
+        "model",
+        "direct",
+        "single"
+      ],
+      "generated": 514.22,
+      "digest": "11433889654924897029",
+      "model": 628.231,
+      "direct": 483.22,
+      "single": 550.279,
+      "markers": {
+        "generated": 7000,
+        "model": 7001,
+        "direct": 7002,
+        "single": 7003
+      }
+    }
+  ],
+  "selection": "explicit",
+  "compiler": "C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/HostARM64/ARM64/cl.EXE",
+  "arg1": "",
+  "id": "MSVC",
+  "version": "19.52.37032.0",
+  "frontend": "MSVC",
+  "os": "Windows",
+  "cpu": "ARM64",
+  "pointer": "8"
+}

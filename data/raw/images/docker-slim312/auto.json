@@ -1,0 +1,183 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.36",
+  "machine": "x86_64",
+  "runner": null,
+  "label": "auto",
+  "configure_ms": 3045.411,
+  "selection": "pip-zig-fallback",
+  "compiler": "/tmp/test tools/lib/python3.12/site-packages/ziglang/zig",
+  "arg1": "cc",
+  "id": "Clang",
+  "version": "20.1.2",
+  "frontend": "GNU",
+  "os": "Linux",
+  "cpu": "x86_64",
+  "pointer": "8",
+  "build_ms": 604.868,
+  "pure_ms": 600.547,
+  "bridge_configure_ms": 424.19,
+  "bridge_compiler": {
+    "selection": "pip-zig-fallback",
+    "compiler": "/tmp/test tools/lib/python3.12/site-packages/ziglang/zig",
+    "arg1": "cc",
+    "id": "Clang",
+    "version": "20.1.2",
+    "frontend": "GNU",
+    "os": "Linux",
+    "cpu": "x86_64",
+    "pointer": "8"
+  },
+  "bridge_build_ms": 644.274,
+  "trace": "047bea3020e967c99a5c553a448106c4847bb1a96c81fd200ca7a474dec9beac",
+  "steps": 1048576,
+  "trials": [
+    {
+      "seed": 905041,
+      "order": [
+        "binding",
+        "batch_reset",
+        "reusable",
+        "pure",
+        "pure_reset",
+        "batch"
+      ],
+      "binding": 179.5279,
+      "batch_reset": 93.2234,
+      "reusable": 183.7981,
+      "pure": 78.6225,
+      "pure_reset": 94.6222,
+      "batch": 81.7815,
+      "totals": {
+        "0": 126466,
+        "128": 162560
+      }
+    },
+    {
+      "seed": 905042,
+      "order": [
+        "batch",
+        "binding",
+        "pure",
+        "pure_reset",
+        "reusable",
+        "batch_reset"
+      ],
+      "batch": 83.9098,
+      "binding": 184.8608,
+      "pure": 84.3805,
+      "pure_reset": 97.5362,
+      "reusable": 188.5726,
+      "batch_reset": 96.3315,
+      "totals": {
+        "0": 147456,
+        "128": 176128
+      }
+    },
+    {
+      "seed": 905043,
+      "order": [
+        "batch",
+        "pure",
+        "pure_reset",
+        "batch_reset",
+        "reusable",
+        "binding"
+      ],
+      "batch": 85.2411,
+      "pure": 86.2198,
+      "pure_reset": 95.2033,
+      "batch_reset": 94.5351,
+      "reusable": 192.1525,
+      "binding": 187.7707,
+      "totals": {
+        "0": 141824,
+        "128": 161536
+      }
+    },
+    {
+      "seed": 905044,
+      "order": [
+        "pure",
+        "batch_reset",
+        "pure_reset",
+        "binding",
+        "reusable",
+        "batch"
+      ],
+      "pure": 95.1342,
+      "batch_reset": 101.9636,
+      "pure_reset": 103.72,
+      "binding": 198.9885,
+      "reusable": 204.5,
+      "batch": 95.4985,
+      "totals": {
+        "0": 186113,
+        "128": 198912
+      }
+    },
+    {
+      "seed": 905045,
+      "order": [
+        "binding",
+        "pure",
+        "batch_reset",
+        "pure_reset",
+        "batch",
+        "reusable"
+      ],
+      "binding": 186.7207,
+      "pure": 93.3825,
+      "batch_reset": 96.462,
+      "pure_reset": 97.9948,
+      "batch": 85.8945,
+      "reusable": 191.6618,
+      "totals": {
+        "0": 160512,
+        "128": 184576
+      }
+    },
+    {
+      "seed": 905046,
+      "order": [
+        "pure_reset",
+        "pure",
+        "binding",
+        "batch",
+        "reusable",
+        "batch_reset"
+      ],
+      "pure_reset": 102.4326,
+      "pure": 94.5042,
+      "binding": 195.994,
+      "batch": 93.5201,
+      "reusable": 200.3631,
+      "batch_reset": 102.7248,
+      "totals": {
+        "128": 166912,
+        "0": 158206
+      }
+    },
+    {
+      "seed": 905047,
+      "order": [
+        "binding",
+        "pure_reset",
+        "batch",
+        "reusable",
+        "batch_reset",
+        "pure"
+      ],
+      "binding": 187.8298,
+      "pure_reset": 95.7789,
+      "batch": 87.5022,
+      "reusable": 192.7171,
+      "batch_reset": 94.9654,
+      "pure": 86.2306,
+      "totals": {
+        "0": 157186,
+        "128": 173056
+      }
+    }
+  ]
+}

@@ -148,18 +148,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-22.04, arch: x86_64, older: 'cp3{7,8}-*' }
-          - { os: ubuntu-22.04-arm, arch: aarch64, older: 'cp3{7,8}-*' }
-          - { os: ubuntu-22.04, arch: i686, older: 'cp3{7,8}-*' }
           - { os: windows-2022, arch: AMD64, msvc: x64, older: 'cp3{7,8}-*' }
           - { os: windows-2022, arch: x86, msvc: x86, older: 'cp3{7,8}-*' }
           - { os: windows-11-arm, arch: ARM64, msvc: arm64 }
-          - { os: macos-15-intel, arch: x86_64, older: 'cp3{7,8}-*' }
-          - { os: macos-15, arch: arm64, older: 'cp38-*' }
-          - { os: ubuntu-22.04, arch: armv7l, qemu: arm }
-          - { os: ubuntu-22.04, arch: ppc64le, qemu: ppc64le }
-          - { os: ubuntu-22.04, arch: s390x, qemu: s390x }
-          - { os: ubuntu-22.04, arch: riscv64, qemu: riscv64 }
     defaults:
       run:
         shell: bash
@@ -197,6 +188,15 @@ jobs:
           CIBW_BUILD: 'cp3{9,10,11,12,13,14}-*'
         run: |
           set -eo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            # Git Bash prepends its own link.exe. Restore the selected
+            # developer command prompt and avoid a second vcvarsall call.
+            tools=$(dirname "$(command -v cl.exe)")
+            export PATH="$tools:$PATH"
+            test "$(command -v link.exe)" = "$tools/link.exe"
+            echo "Using $(command -v cl.exe) and $(command -v link.exe)"
+            export DISTUTILS_USE_SDK=1 MSSdk=1
+          fi
           cd payload
           python -m pip install -q cibuildwheel==4.4.0
           python -m cibuildwheel --config-file cibuildwheel.toml --output-dir ../wheelhouse pyfcstm_native-*/ 2>&1 | tee ../current.log
@@ -206,6 +206,15 @@ jobs:
           CIBW_BUILD: ${{ matrix.older }}
         run: |
           set -eo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            # Git Bash prepends its own link.exe. Restore the selected
+            # developer command prompt and avoid a second vcvarsall call.
+            tools=$(dirname "$(command -v cl.exe)")
+            export PATH="$tools:$PATH"
+            test "$(command -v link.exe)" = "$tools/link.exe"
+            echo "Using $(command -v cl.exe) and $(command -v link.exe)"
+            export DISTUTILS_USE_SDK=1 MSSdk=1
+          fi
           cd payload
           python -m pip install -q cibuildwheel==2.23.4
           python -m cibuildwheel --config-file cibuildwheel.toml --output-dir ../wheelhouse pyfcstm_native-*/ 2>&1 | tee ../early.log

@@ -1,0 +1,119 @@
+"""Check the compiler CMake actually used, the loaded ABI and feedback from both variants."""
+import argparse
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from check import check
+from toolchain import HERE, CompilerSpec, arguments, binary, build, configure, identity, zig_binary
+
+EXPECTED = json.loads((HERE / "expected.json").read_text(encoding="utf-8"))
+
+
+def run_case(root, label, spec, env=None, expected=None, marker=None):
+    directory = root / label
+    config = configure(directory, spec, env=env)
+    info = identity(directory)
+    elapsed = build(directory, env=env)
+    digest = check(str(binary(directory)), distinguishing=True)
+    if digest != EXPECTED["model"]:
+        raise AssertionError((label, digest))
+    if expected is not None and not os.path.samefile(info["compiler"], expected):
+        raise AssertionError((label, info["compiler"], str(expected)))
+    if marker is not None and not marker.is_file():
+        raise AssertionError("Compiler launcher was bypassed")
+    return dict(configure_ms=config, build_ms=elapsed, digest=digest, **info)
+
+
+def attempt(results, label, root, spec, **kwargs):
+    try:
+        row = run_case(root, label, spec, **kwargs)
+    except subprocess.CalledProcessError as error:
+        # CMake or the native build tool rejected a compiler or its environment.
+        message = error.output.decode("utf-8", "replace")[-2400:]
+        print(label, "failed", message, flush=True)
+        row = {"error": "command", "detail": message}
+    except OSError as error:
+        # Loading a DLL or running an unavailable executable can fail on a new runner.
+        row = {"error": "os", "detail": str(error)}
+    results[label] = row
+    print(label, row.get("selection", "failed"), row.get("compiler"), row.get("build_ms"), flush=True)
+
+
+def reject_bad_requests(root):
+    tests = [root / "missing compiler", "no_such_fcstm_compiler",
+             CompilerSpec("zig", toolchain_file=HERE / "CMakeLists.txt"), ("gcc", "a;b"), ()]
+    for bad in tests:
+        try:
+            arguments(bad)
+        except (FileNotFoundError, ValueError):
+            # The argument validator must reject absent tools and conflicting requests.
+            continue
+        raise AssertionError("Invalid request was accepted")
+    try:
+        configure(root / "badcc", env=dict(os.environ, CC="fcstm_unknown_driver"))
+    except subprocess.CalledProcessError as error:
+        # CMake must name the explicit broken CC and never try the pip fallback.
+        if b"fcstm_unknown_driver" not in error.output or b"pip-zig-fallback" in error.output:
+            raise
+    else:
+        raise AssertionError("Invalid CC silently fell back")
+    return len(tests) + 1
+
+
+def probe(destination, label):
+    root = Path(tempfile.mkdtemp(prefix="native tools "))
+    rows = {}
+    data = dict(python=sys.version.split()[0], platform=platform.platform(), machine=platform.machine(),
+                runner=os.environ.get("ImageVersion"), label=label, cases=rows)
+    destination.mkdir(exist_ok=True, parents=True)
+    data["rejections"] = reject_bad_requests(root)
+    attempt(rows, "auto", root, "auto")
+    attempt(rows, "system", root, "system")
+    if zig_binary():
+        attempt(rows, "pip-zig", root, "zig", expected=zig_binary())
+        attempt(rows, "fixed-args", root, (zig_binary(), "cc"), expected=zig_binary())
+    tools = ["cl", "clang", "gcc"] if os.name == "nt" else ["clang", "gcc"]
+    for name in tools:
+        driver = shutil.which(name)
+        if not driver:
+            continue
+        driver = Path(driver).absolute()
+        attempt(rows, name + "-path", root, driver, expected=driver)
+        if os.name != "nt":
+            custom = root / ("external SDK/" + name + "-nonstandard")
+            custom.parent.mkdir(exist_ok=True)
+            custom.symlink_to(driver)
+            attempt(rows, name + "-external", root, custom, expected=custom)
+            if rows[name + "-external"].get("compiler") and rows[name + "-external"]["compiler"] != custom.as_posix():
+                raise AssertionError("CMake did not use the requested external path")
+    preferred = next((Path(rows[k]["compiler"]) for k in ("cl-path", "gcc-path", "clang-path", "system")
+                      if rows.get(k, {}).get("compiler")), None)
+    if preferred:
+        prefix = root / "SDK toolchain.cmake"
+        prefix.write_text('set(CMAKE_C_COMPILER "' + preferred.as_posix() + '")\n', encoding="utf-8")
+        attempt(rows, "toolchain", root, CompilerSpec(toolchain_file=prefix), expected=preferred)
+        attempt(rows, "environment", root, "auto", env=dict(os.environ, CC='"' + preferred.as_posix() + '"'),
+                expected=preferred)
+        marker = root / "launcher invoked"
+        spec = CompilerSpec(preferred, launcher=(Path(sys.executable).as_posix(),
+                                                (HERE / "forward.py").as_posix(), marker.as_posix()),
+                            compile_options=("-DFORWARD_MARKER=1",))
+        attempt(rows, "launcher", root, spec, marker=marker, expected=preferred)
+    report = destination / (label + ".json")
+    report.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    if not any(row.get("digest") for row in rows.values()):
+        raise SystemExit("No compiler built a usable native library")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("label")
+    parser.add_argument("--output", type=Path, default=HERE / "results")
+    args = parser.parse_args()
+    probe(args.output, args.label)

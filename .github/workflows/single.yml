@@ -1,0 +1,50 @@
+name: One-command CMake target comparison
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: JSON array of public GitHub-hosted runner labels
+        required: true
+        default: '["ubuntu-24.04","macos-15","macos-15-intel","windows-2025","windows-11-arm"]'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.platforms) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt
+      - name: System compiler
+        run: python single.py auto
+      - name: Pip Zig
+        if: ${{ !cancelled() }}
+        run: python single.py zig --compiler zig
+      - name: Visual Studio from the developer command prompt
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: cmd
+        run: |
+          call activate-msvc.cmd
+          if errorlevel 1 exit /b 1
+          python single.py msvc --compiler cl
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: single-${{ matrix.os }}
+          path: results/*.json
+          if-no-files-found: error
+          retention-days: 7

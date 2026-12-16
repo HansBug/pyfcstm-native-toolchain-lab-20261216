@@ -1,0 +1,48 @@
+name: End-to-end PyPI and offline slim environment
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build the wheelhouse with Python 3.12 on Debian bookworm
+        run: |
+          mkdir -p "$RUNNER_TEMP/wheels" "$RUNNER_TEMP/results" "$RUNNER_TEMP/bridge"
+          docker pull python:3.12-bookworm
+          docker pull python:3.12-slim-bookworm
+          docker image inspect --format '{{index .RepoDigests 0}} {{.Architecture}}' python:3.12-bookworm python:3.12-slim-bookworm > "$RUNNER_TEMP/results/images.txt"
+          python3 wheels.py glibc "$RUNNER_TEMP/wheels"
+          docker run --rm --cap-drop=ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
+            -v "$RUNNER_TEMP/wheels:/wheels:rw" -e HOME=/tmp python:3.12-bookworm \
+            python -m pip wheel --prefer-binary --only-binary=z3-solver,lxml pyfcstm==0.8.0 --wheel-dir /wheels
+      - name: Prebuild just the shared Python extension with the system compiler
+        run: |
+          docker run --rm --network=none --read-only --tmpfs /tmp:rw,exec,nosuid,nodev,size=2600m \
+            --cap-drop=ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
+            -v "$PWD:/lab:ro" -v "$RUNNER_TEMP/wheels:/wheels:ro" -v "$RUNNER_TEMP/bridge:/out:rw" \
+            --entrypoint sh python:3.12-bookworm /lab/package.sh prepare
+      - name: Test PyPI template extraction, native build and mixed API in a fresh offline slim image
+        run: |
+          docker run --rm --network=none --read-only --tmpfs /tmp:rw,exec,nosuid,nodev,size=3200m \
+            --cap-drop=ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
+            -v "$PWD:/lab:ro" -v "$RUNNER_TEMP/wheels:/wheels:ro" -v "$RUNNER_TEMP/bridge:/bridge:ro" \
+            -v "$RUNNER_TEMP/results:/out:rw" --entrypoint sh python:3.12-slim-bookworm /lab/package.sh test
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: package-${{ matrix.os }}
+          path: ${{ runner.temp }}/results
+          if-no-files-found: error
+          retention-days: 7

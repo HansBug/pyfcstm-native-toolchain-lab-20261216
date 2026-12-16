@@ -1,5 +1,6 @@
 """Compare two optional single-command targets in a CMake-owned build against the base target."""
 import argparse
+import ctypes as C
 from pathlib import Path
 import random
 import shutil
@@ -33,7 +34,13 @@ def sample(label, spec, rounds):
         names = ["model", "single", "generated", "direct"]
         rng.shuffle(names)
         data = dict(index=index, variant=variant, order=names)
-        for name in names:
+        markers = {}
+        for order, name in enumerate(names):
+            # Force one distinct linked result per invocation, even with a shared Zig object cache.
+            marker = 1000 * (index + 1) + order
+            original = (HERE / "workload.c").read_text(encoding="utf-8")
+            suffix = "\nEXPORTED int sample_id(void) { return %d; }\n" % marker
+            (source / "workload.c").write_text(original + suffix, encoding="utf-8")
             if name == "direct":
                 artifact = source / ("baseline" + ext)
                 data[name] = direct(source, artifact, info)
@@ -43,7 +50,13 @@ def sample(label, spec, rounds):
                 else:
                     data[name] = build(folder, name)
                 artifact = binary(folder, name)
-            data["digest"] = verify(artifact, variant, root / (name + str(index) + ext))
+            copy = root / (name + str(index) + ext)
+            data["digest"] = verify(artifact, variant, copy)
+            loaded = C.CDLL(str(copy))
+            if loaded.sample_id() != marker:
+                raise AssertionError("Unexpected cached object")
+            markers[name] = marker
+        data["markers"] = markers
         result["trials"].append(data)
         print(index, variant, {k: round(data[k]) for k in names}, flush=True)
     return result

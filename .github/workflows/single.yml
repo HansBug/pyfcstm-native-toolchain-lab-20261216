@@ -5,7 +5,7 @@ on:
       platforms:
         description: JSON array of public GitHub-hosted runner labels
         required: true
-        default: '["ubuntu-24.04","macos-15","macos-15-intel","windows-2025","windows-11-arm"]'
+        default: '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","macos-15-intel","windows-2022","windows-2025","windows-11-arm"]'
         type: string
 
 permissions:

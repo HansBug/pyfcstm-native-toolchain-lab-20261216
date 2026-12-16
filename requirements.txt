@@ -1,3 +1,4 @@
 cmake==3.31.10
 ninja==1.11.1.4
-ziglang==0.15.2
+ziglang==0.15.2; sys_platform != "darwin"
+ziglang==0.17.1; sys_platform == "darwin"

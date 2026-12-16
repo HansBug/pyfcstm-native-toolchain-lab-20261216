@@ -183,6 +183,7 @@ def main():
     parser.add_argument("--output", type=Path, default=HERE / "results")
     parser.add_argument("--steps", type=int, default=1048576)
     parser.add_argument("--repeats", type=int, default=7)
+    parser.add_argument("--bridge-dir", type=Path, help="Directory with prebuilt lab extensions")
     parser.add_argument("--bridge", help="Use a different compiler to simulate a distributed binding")
     args = parser.parse_args()
     out = args.output / (args.label + ".json")
@@ -206,10 +207,19 @@ def main():
     result["pure_ms"] = build(directory, "pure")
     write(out, result)
     bridge_dir = root / "extensions"
-    result["bridge_configure_ms"] = configure(bridge_dir, args.bridge or args.compiler, extra=[
-        "-DBUILD_BINDINGS=ON", "-DPython3_EXECUTABLE:FILEPATH=" + Path(sys.executable).as_posix()])
-    result["bridge_compiler"] = identity(bridge_dir)
-    result["bridge_build_ms"] = build(bridge_dir, "bindings")
+    if args.bridge_dir:
+        bridge_dir.mkdir()
+        manifest = json.loads((args.bridge_dir / "manifest.json").read_text(encoding="utf-8"))
+        result["bridge_compiler"] = manifest["compiler"]
+        result["prebuilt"] = True
+        for name in ("driver", "direct"):
+            path = (args.bridge_dir / manifest[name]).resolve(strict=True)
+            (bridge_dir / (name + "-path.txt")).write_text(str(path), encoding="utf-8")
+    else:
+        result["bridge_configure_ms"] = configure(bridge_dir, args.bridge or args.compiler, extra=[
+            "-DBUILD_BINDINGS=ON", "-DPython3_EXECUTABLE:FILEPATH=" + Path(sys.executable).as_posix()])
+        result["bridge_compiler"] = identity(bridge_dir)
+        result["bridge_build_ms"] = build(bridge_dir, "bindings")
     result.update(compare(directory, bridge_dir, args))
     write(out, result)
     medians = {k: round(statistics.median(row[k] for row in result["trials"]), 2)

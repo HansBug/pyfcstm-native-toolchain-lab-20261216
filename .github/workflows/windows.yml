@@ -1,0 +1,69 @@
+name: Windows deployment probes
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  startup:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: |
+          python -m pip install --only-binary=:all: -r requirements.txt
+      - name: Compare compiler targets in the normal shell
+        run: python windows_startup.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: startup-${{ matrix.os }}
+          path: results/*.json
+          if-no-files-found: error
+          retention-days: 7
+
+  python_x64_on_arm64:
+    runs-on: windows-11-arm
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: HansBug/pyfcstm
+          ref: 6afd1c5ac78034d0c549a505e998a72f35d5db94
+          path: upstream
+          sparse-checkout: pyfcstm
+          persist-credentials: false
+      - name: Test emulated Python with the original simulator and native code
+        env:
+          PYTHONPATH: ${{ github.workspace }}/upstream
+        run: |
+          python -c "import sysconfig; print(sysconfig.get_platform()); assert sysconfig.get_platform() == 'win-amd64'"
+          python -m pip install --only-binary=:all: -r requirements.txt
+          python -m pip install --only-binary=z3-solver,lxml -r upstream/requirements.txt
+          python bench.py reference --reference --repeats 3
+          python bench.py auto
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: emulated-x64
+          path: results/*.json
+          if-no-files-found: error
+          retention-days: 7

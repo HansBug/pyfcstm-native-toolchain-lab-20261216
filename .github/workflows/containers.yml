@@ -30,13 +30,22 @@ jobs:
           LIBC: ${{ matrix.libc }}
         run: |
           set -eu
-          mkdir -p "$RUNNER_TEMP/wheels" "$RUNNER_TEMP/results"
+          mkdir -p "$RUNNER_TEMP/wheels" "$RUNNER_TEMP/results" "$RUNNER_TEMP/bridge"
           python3 wheels.py "$LIBC" "$RUNNER_TEMP/wheels"
           if [[ "$IMAGE" == python:3.7-* ]]; then
             python3 -m pip download --no-deps --require-hashes --only-binary=:all: --python-version 37 -r metadata-py37.txt --dest "$RUNNER_TEMP/wheels"
           fi
           docker pull "$IMAGE"
           docker image inspect --format '{{index .RepoDigests 0}} {{.Architecture}}' "$IMAGE" > "$RUNNER_TEMP/results/image.txt"
+      - name: Prebuild the Python 3.7 extension with development headers
+        if: matrix.tag == 'slim37'
+        run: |
+          docker pull python:3.7-bullseye
+          docker image inspect --format '{{index .RepoDigests 0}} {{.Architecture}}' python:3.7-bullseye > "$RUNNER_TEMP/results/builder.txt"
+          docker run --rm --network=none --read-only --tmpfs /tmp:rw,exec,nosuid,nodev,size=2200m \
+            --cap-drop=ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
+            -v "$PWD:/lab:ro" -v "$RUNNER_TEMP/wheels:/wheels:ro" -v "$RUNNER_TEMP/bridge:/out:rw" \
+            --entrypoint sh python:3.7-bullseye /lab/offline.sh prepare
       - name: Compile and measure without networking, writable root or published ports
         env:
           IMAGE: ${{ matrix.image }}
@@ -44,7 +53,7 @@ jobs:
         run: |
           docker run --rm --network=none --read-only --tmpfs /tmp:rw,exec,nosuid,nodev,size=2400m \
             --cap-drop=ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
-            -v "$PWD:/lab:ro" -v "$RUNNER_TEMP/wheels:/wheels:ro" -v "$RUNNER_TEMP/results:/out:rw" \
+            -v "$PWD:/lab:ro" -v "$RUNNER_TEMP/wheels:/wheels:ro" -v "$RUNNER_TEMP/bridge:/bridge:ro" -v "$RUNNER_TEMP/results:/out:rw" \
             --entrypoint sh "$IMAGE" /lab/offline.sh "$EXPECTED"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()

@@ -1,0 +1,114 @@
+name: Build from deep cache directories with only MSVC and CMake
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Exact pyfcstm commit under test
+        type: string
+        default: 'ed9086645593f422b96081cc14c7694fc05646b6'
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: windows-2022
+            target: windows-x64
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      TARGET: ${{ matrix.target }}
+      PYFCSTM_BENCH_COMMIT: ${{ inputs.source }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HansBug/pyfcstm
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          run-id: 49871184562
+          github-token: ${{ github.token }}
+          name: staged
+          path: staged
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: diagnostic
+          persist-credentials: false
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        if: runner.os == 'Windows'
+        with:
+          arch: x64
+      - name: Install the two repaired distributions
+        run: |
+          python -VV
+          python -m pip install -U pip packaging
+          python tools/build_compiled_wheels.py --target "$TARGET" --host-only \
+            --source staged/pyfcstm_native-*.tar.gz --model staged/model --output verified
+          cp staged/pyfcstm-*.whl verified/
+          python -m pip install --find-links verified "pyfcstm[native] @ $(python -c 'from pathlib import Path;print(next(Path("verified").glob("pyfcstm-*.whl")).resolve().as_uri())')"
+          python -m pip check
+      - name: Probe the system-only compiler and explicit cl.exe
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            tools=$(dirname "$(command -v cl.exe)")
+            export PATH="$tools:$PATH" DISTUTILS_USE_SDK=1 MSSdk=1
+          fi
+          python -I - <<'PY'
+          import os
+          import shutil
+          import tempfile
+          from pathlib import Path
+          from pyfcstm.model import load_state_machine_from_text
+          from pyfcstm.simulate import CompiledSimulationFactory, CompiledSimulationBuildError
+          from pyfcstm.simulate.compiled import _toolchain as build
+          text = """
+              param int gain = 2;
+              input int x;
+              output int y = 0;
+              state Root {
+                  [*] -> Run;
+                  state Run { during { y = x * gain; } }
+              }
+          """
+          model = load_state_machine_from_text(text)
+          assert os.name == "nt"
+          
+          has_zig = __import__('importlib').util.find_spec('ziglang')
+          assert not has_zig
+          failed = []
+          success = []
+          for use in ("system", "cl.exe"):
+              for depth in (0, 92, 127, 154, 161, 175):
+                  with tempfile.TemporaryDirectory() as root:
+                      tmp = Path(root)
+                      folder = tmp / ("workspace " + "x" * max(1, depth - len(str(tmp))))
+                      try:
+                          for expected in ("miss", "disk"):
+                              with CompiledSimulationFactory(model, cache_dir=folder, compiler=use) as factory:
+                                  info = factory.build_info
+                                  length = len(str(info.library.path))
+                                  print("result",depth,use,info.cache,length,info.library.compiler_id,info.library.origin,flush=True)
+                                  if depth>=161: assert length>260
+                                  assert info.cache == expected
+                                  with factory.create(input_source={"x": 3}) as rt:
+                                      rt.cycle()
+                                      assert rt.outputs["y"] == 6
+                          success.append((depth,use))
+                      except CompiledSimulationBuildError as err:
+                          print("failed", depth, use, err, flush=True)
+                          failed.append((depth,use))
+          print("results",success,failed)
+          assert not failed
+          PY

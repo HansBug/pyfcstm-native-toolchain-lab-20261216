@@ -1,0 +1,119 @@
+name: Install the driver test dependencies with Windows legacy cibuildwheel
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Exact pyfcstm commit under test
+        type: string
+        default: 'ed9086645593f422b96081cc14c7694fc05646b6'
+        required: true
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HansBug/pyfcstm
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+          submodules: recursive
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - name: Render a real model on a host with all base wheels
+        env:
+          TARGET: ${{ inputs.source }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          python -m pip install -q build -r requirements.txt
+          make build_info
+          python -m build --sdist native --outdir payload
+          python -m build --wheel --outdir payload .
+          python -m tools.check_native_wheel --render payload/model
+      - uses: actions/upload-artifact@v7
+        with:
+          name: staged
+          path: payload/
+          retention-days: 3
+          if-no-files-found: error
+  legacy:
+    needs: render
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86
+            platform: win32
+            cibarch: x86
+          - arch: x64
+            platform: win_amd64
+            cibarch: AMD64
+    env:
+      PYTHONUTF8: '1'
+      CIBW_BUILD: cp37-${{ matrix.platform }} cp38-${{ matrix.platform }}
+      CIBW_ARCHS: ${{ matrix.cibarch }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HansBug/pyfcstm
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: staged
+          path: staged
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        with:
+          arch: ${{ matrix.arch }}
+      - name: Run both installed wheel suites with the proposed requirements
+        run: |
+          git apply --verbose - <<'PATCH'
+          diff --git a/tools/cibuildwheel.toml b/tools/cibuildwheel.toml
+          index 0f7eacbc..220e3777 100644
+          --- a/tools/cibuildwheel.toml
+          +++ b/tools/cibuildwheel.toml
+          @@ -1,7 +1,9 @@
+           [tool.cibuildwheel]
+           # Run from the isolated staging directory containing the unpacked sdist,
+           # test driver and rendered model. No repository import or base dependencies.
+          -test-requires = ["pytest>=7.4.4,<9"]
+          +# cibuildwheel 2.x installs test requirements through cmd.exe on Windows.
+          +# Keep shell redirection operators out of these version constraints.
+          +test-requires = ["pytest==8.*"]
+           test-command = 'python -I -m pytest -q -p no:cacheprovider --tb=short "{package}/test" --driver-model "{project}/model" --driver-wheel "{wheel}"'
+           container-engine = "docker; disable-host-mount: true"
+           manylinux-x86_64-image = "manylinux2014"
+          @@ -9,3 +11,8 @@ manylinux-i686-image = "manylinux2014"
+           manylinux-aarch64-image = "manylinux2014"
+           manylinux-ppc64le-image = "manylinux2014"
+           manylinux-s390x-image = "manylinux2014"
+          +
+          +# Python 3.7 needs the final compatible pytest release.
+          +[[tool.cibuildwheel.overrides]]
+          +select = "cp37-*"
+          +test-requires = ["pytest==7.4.4"]
+          PATCH
+          tools=$(dirname "$(command -v cl.exe)")
+          export PATH="$tools:$PATH" DISTUTILS_USE_SDK=1 MSSdk=1
+          python -m pip install -q cibuildwheel==2.23.4
+          cp tools/cibuildwheel.toml staged/
+          cd staged
+          tar -xzf pyfcstm_native-*.tar.gz
+          mv pyfcstm_native-*/ source
+          python -I -m cibuildwheel --config-file cibuildwheel.toml --output-dir out source | tee log
+          test "$(grep -c 'PYFCSTM_WHEEL_TESTED' log)" = 2

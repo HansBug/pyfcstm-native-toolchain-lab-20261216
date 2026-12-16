@@ -1,0 +1,52 @@
+name: Offline image benchmarks
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, image: "python:3.7-slim-bullseye", libc: glibc, tag: slim37, expected: pip-zig-fallback}
+          - {os: ubuntu-24.04, image: "python:3.12-slim-bookworm", libc: glibc, tag: slim312, expected: pip-zig-fallback}
+          - {os: ubuntu-24.04, image: "python:3.14-slim-trixie", libc: glibc, tag: slim314, expected: pip-zig-fallback}
+          - {os: ubuntu-24.04, image: "python:3.12-bookworm", libc: glibc, tag: full312, expected: system-auto}
+          - {os: ubuntu-24.04, image: "python:3.12-alpine", libc: musl, tag: alpine312, expected: pip-zig-fallback}
+          - {os: ubuntu-24.04-arm, image: "python:3.12-slim-bookworm", libc: glibc, tag: slim312-arm, expected: pip-zig-fallback}
+          - {os: ubuntu-24.04-arm, image: "python:3.12-alpine", libc: musl, tag: alpine312-arm, expected: pip-zig-fallback}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Prepare wheels with pinned hashes and pull the image
+        env:
+          IMAGE: ${{ matrix.image }}
+          LIBC: ${{ matrix.libc }}
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/wheels" "$RUNNER_TEMP/results"
+          python3 wheels.py "$LIBC" "$RUNNER_TEMP/wheels"
+          docker pull "$IMAGE"
+          docker image inspect --format '{{index .RepoDigests 0}} {{.Architecture}}' "$IMAGE" > "$RUNNER_TEMP/results/image.txt"
+      - name: Compile and measure without networking, writable root or published ports
+        env:
+          IMAGE: ${{ matrix.image }}
+          EXPECTED: ${{ matrix.expected }}
+        run: |
+          docker run --rm --network=none --read-only --tmpfs /tmp:rw,exec,nosuid,nodev,size=2400m \
+            --cap-drop=ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
+            -v "$PWD:/lab:ro" -v "$RUNNER_TEMP/wheels:/wheels:ro" -v "$RUNNER_TEMP/results:/out:rw" \
+            --entrypoint sh "$IMAGE" /lab/offline.sh "$EXPECTED"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: docker-${{ matrix.tag }}
+          path: ${{ runner.temp }}/results
+          if-no-files-found: error
+          retention-days: 7

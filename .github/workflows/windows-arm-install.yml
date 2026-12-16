@@ -114,7 +114,7 @@ jobs:
           assert text.count(anchor) == 1
           config.write_text(text.replace(anchor, anchor+'\n                ("win", "arm64"): "win_arm64",'), "utf-8")
           subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation",
-                          "-w", "solver", str(config.parent)], env=dict(os.environ, PACKAGE_FROM_RELEASE=str(sdk)), check=True)
+                          "-w", "solver", str(config.parent.resolve())], env=dict(os.environ, PACKAGE_FROM_RELEASE=str(sdk)), check=True)
           wheel, = Path("solver").glob("*win_arm64.whl")
           with zipfile.ZipFile(wheel) as f:
               assert f.read("z3/lib/libz3.dll") == dll

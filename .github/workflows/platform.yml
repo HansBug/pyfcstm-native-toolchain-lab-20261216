@@ -27,7 +27,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned build tools from wheels
-        run: python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt
       - name: Observe the default shell
         run: python probe.py default
       - name: Observe an initialized Visual Studio environment

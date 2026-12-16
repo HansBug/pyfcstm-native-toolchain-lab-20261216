@@ -46,7 +46,7 @@ jobs:
   install:
     needs: render
     runs-on: windows-11-arm
-    timeout-minutes: 60
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash
@@ -67,6 +67,10 @@ jobs:
         with:
           python-version: '3.11'
           architecture: arm64
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: diagnostic
+          persist-credentials: false
       - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
         with:
           arch: arm64
@@ -143,3 +147,25 @@ jobs:
             host/environment.json
           if-no-files-found: warn
           retention-days: 5
+
+      - name: Run the full paired clock comparison on the same ARM64 host
+        run: |
+          tools=$(dirname "$(command -v cl.exe)")
+          export PATH="$tools:$PATH" DISTUTILS_USE_SDK=1 MSSdk=1
+          python -m pip install --no-index --find-links verified "pyfcstm[compiled]"
+          python -m pip check
+          mkdir -p sandbox/{benchmarks,test/fixtures/simulate_semantics}
+          cp -r benchmarks/simulation sandbox/benchmarks/
+          cp -r test/fixtures/simulate_semantics/cases sandbox/test/fixtures/simulate_semantics/
+          cp diagnostic/clock_probe.py sandbox/
+          cd sandbox
+          python clock_probe.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: clocks-windows-arm64
+          path: |
+            sandbox/dual/*.csv
+            sandbox/dual/environment.json
+          if-no-files-found: error
+          retention-days: 7

@@ -19,6 +19,8 @@ def run_case(root, label, spec, env=None, expected=None, marker=None):
     directory = root / label
     config = configure(directory, spec, env=env)
     info = identity(directory)
+    if (directory / "host-probe.log").exists():
+        info["host_probe"] = (directory / "host-probe.log").read_text(encoding="utf-8").splitlines()
     elapsed = build(directory, env=env)
     digest = check(str(binary(directory)), distinguishing=True)
     if digest != EXPECTED["model"]:
@@ -41,6 +43,8 @@ def attempt(results, label, root, spec, **kwargs):
     except OSError as error:
         # Loading a DLL or running an unavailable executable can fail on a new runner.
         row = {"error": "os", "detail": str(error)}
+    if "error" in row and (root / label / "identity.txt").exists():
+        row.update(identity(root / label))
     results[label] = row
     print(label, row.get("selection", "failed"), row.get("compiler"), row.get("build_ms"), flush=True)
 
@@ -79,6 +83,12 @@ def probe(destination, label):
         attempt(rows, "pip-zig", root, "zig", expected=zig_binary())
         attempt(rows, "fixed-args", root, (zig_binary(), "cc"), expected=zig_binary())
     tools = ["cl", "clang", "gcc"] if os.name == "nt" else ["clang", "gcc"]
+    if sys.platform == "darwin":
+        gcc = sorted(path for prefix in (Path("/usr/local/bin"), Path("/opt/homebrew/bin"))
+                     for path in prefix.glob("gcc-[0-9]*") if path.name[4:].isdigit())
+        if gcc:
+            real_gcc = max(gcc, key=lambda p: int(p.name.split("-")[-1]))
+            attempt(rows, "homebrew", root, real_gcc, expected=real_gcc)
     for name in tools:
         driver = shutil.which(name)
         if not driver:
@@ -86,15 +96,27 @@ def probe(destination, label):
         driver = Path(driver).absolute()
         attempt(rows, name + "-path", root, driver, expected=driver)
         if os.name != "nt":
-            custom = root / ("external SDK/" + name + "-nonstandard")
+            custom = root / "external SDK" / driver.name
             custom.parent.mkdir(exist_ok=True)
+            if sys.platform == "darwin":
+                if name == "gcc":
+                    continue  # macOS /usr/bin/gcc is also the Apple tool dispatcher.
+                driver = Path(subprocess.check_output(["xcrun", "--find", name], text=True).strip())
             custom.symlink_to(driver)
             attempt(rows, name + "-external", root, custom, expected=custom)
             if rows[name + "-external"].get("compiler") and rows[name + "-external"]["compiler"] != custom.as_posix():
                 raise AssertionError("CMake did not use the requested external path")
+        elif name == "clang":
+            # Keep clang's resource dir intact and remove its bin directory for this subprocess.
+            without_llvm = os.pathsep.join(part for part in os.environ["PATH"].split(os.pathsep)
+                                          if Path(part).absolute() != driver.parent)
+            env = dict(os.environ, PATH=without_llvm)
+            attempt(rows, "clang-external", root, driver, env=env, expected=driver)
     preferred = next((Path(rows[k]["compiler"]) for k in ("cl-path", "gcc-path", "clang-path", "system")
-                      if rows.get(k, {}).get("compiler")), None)
+                      if rows.get(k, {}).get("digest")), None)
     if preferred:
+        if sys.platform == "darwin":
+            preferred = Path(subprocess.check_output(["xcrun", "--find", "clang"], text=True).strip())
         prefix = root / "SDK toolchain.cmake"
         prefix.write_text('set(CMAKE_C_COMPILER "' + preferred.as_posix() + '")\n', encoding="utf-8")
         attempt(rows, "toolchain", root, CompilerSpec(toolchain_file=prefix), expected=preferred)
@@ -107,8 +129,15 @@ def probe(destination, label):
         attempt(rows, "launcher", root, spec, marker=marker, expected=preferred)
     report = destination / (label + ".json")
     report.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    if not any(row.get("digest") for row in rows.values()):
-        raise SystemExit("No compiler built a usable native library")
+    required = {"auto", "system", "toolchain", "environment", "launcher", "clang-external",
+                "pip-zig", "fixed-args"}
+    if label == "developer":
+        required.add("cl-path")
+    if sys.platform.startswith("linux"):
+        required.add("gcc-external")
+    failed = [key for key in sorted(required) if not rows.get(key, {}).get("digest")]
+    if failed:
+        raise SystemExit("Required compiler checks failed: " + ", ".join(failed))
 
 
 if __name__ == "__main__":

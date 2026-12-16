@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
+import sysconfig
 from time import perf_counter_ns
 
 import cmake
@@ -61,7 +63,10 @@ def arguments(spec):
     value = spec.compiler
     if spec.toolchain_file and value != "auto":
         raise ValueError("Choose one compiler or toolchain_file")
-    result = []
+    result = ["-DFCSTM_PYTHON:FILEPATH=" + Path(sys.executable).as_posix()]
+    arch = {"win-arm64": "ARM64", "win-amd64": "AMD64", "win32": "X86"}.get(sysconfig.get_platform())
+    if arch:
+        result.append("-DFCSTM_PY_ARCH=" + arch)
     if spec.toolchain_file:
         toolchain = Path(spec.toolchain_file).resolve(strict=True)
         result.append("-DCMAKE_TOOLCHAIN_FILE:FILEPATH=" + tokens([toolchain.as_posix()]))

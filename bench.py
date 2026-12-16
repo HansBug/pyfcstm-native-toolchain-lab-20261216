@@ -1,0 +1,226 @@
+"""Closed-loop Controller measurement. Only load the trusted binaries built by this experiment."""
+import argparse
+import ctypes as C
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import platform
+import random
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+from time import perf_counter_ns
+
+from check import Program, check
+from toolchain import HERE, binary, build, configure, identity
+
+EXPECTED = json.loads((HERE / "expected.json").read_text(encoding="utf-8"))
+SEED = 0xDCF51
+WIDTH = 4096
+CHECK = 8192
+MASK = WIDTH - 1
+
+
+def signals(seed):
+    table = []
+    x = seed
+    for _ in range(WIDTH):
+        x ^= (x << 13) & 0xffffffff
+        x ^= x >> 17
+        x ^= (x << 5) & 0xffffffff
+        table.append(((x >> 5) & 1, (x >> 17) & 1, (x >> 15) & 1 if (x & 15) == 0 else -1))
+    return table
+
+
+def extension(directory, name):
+    spec = importlib.util.spec_from_file_location(name, str(binary(directory, name)))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def loop(step, table, count):
+    value = total = 0
+    begin = perf_counter_ns()
+    for i in range(count):
+        value = step(table[(i ^ value) & MASK])
+        total += value
+    return perf_counter_ns() - begin, total
+
+
+def trace(step, table):
+    values = bytearray()
+    value = 0
+    for i in range(CHECK):
+        value = step(table[(i ^ value) & MASK])
+        values.append(value)
+    return hashlib.sha256(values).hexdigest()
+
+
+def bound(module, library):
+    library.program_info.restype = C.c_void_p
+    address = library.program_info()
+    program = Program.from_address(address)
+    if program.columns != 3 or program.kinds != b"iii" or program.floating:
+        raise ValueError("Wrong fixture ABI")
+    state = C.create_string_buffer(program.size)
+    if program.reset(state) != 1:
+        raise RuntimeError("Controller reset failed")
+    owner = (module, library, state)
+    return module.bind(owner, address, C.addressof(state))
+
+
+def measure_pure(path, count, period, seed):
+    data = subprocess.check_output([str(path), str(count), str(period), str(seed)], timeout=120)
+    return tuple(map(int, data.split()))
+
+
+def measure_batch(library, count, period, seed):
+    begin = perf_counter_ns()
+    total = library.feedback(count, period, seed)
+    return perf_counter_ns() - begin, total
+
+
+def reference(repeats):
+    from pyfcstm.model import load_state_machine_from_text
+    from pyfcstm.simulate import SimulationRuntime
+    from pyfcstm.render.c_kernel import event_paths
+
+    model = load_state_machine_from_text((HERE / "controller.fcstm").read_text(encoding="utf-8"))
+    ids = event_paths(model)
+    table = [((ids[e],) if e >= 0 else None, {"fault": f, "requested": r}) for f, r, e in signals(SEED)]
+
+    def start():
+        rt = SimulationRuntime(model, input_source={"fault": 0, "requested": 0}, history_size=0)
+        rt.cycle()
+        rt.cycle(["Controller.Start"])
+        return rt
+
+    runtime = start()
+
+    def advance(row):
+        events, inputs = row
+        runtime.cycle(events, inputs=inputs)
+        return runtime.vars["motor"]
+
+    digest = trace(advance, table)
+    samples = []
+    for _ in range(repeats):
+        runtime = start()
+        total = value = 0
+        begin = perf_counter_ns()
+        for i in range(CHECK):
+            events, inputs = table[(i ^ value) & MASK]
+            runtime.cycle(events, inputs=inputs)
+            value = runtime.vars["motor"]
+            total += value
+        samples.append((perf_counter_ns() - begin) / CHECK)
+    return dict(trace=digest, ns=samples, steps=CHECK, total=total)
+
+
+def compare(directory, bridge_dir, args):
+    library = C.CDLL(str(binary(directory)))
+    library.feedback.argtypes = [C.c_size_t, C.c_size_t, C.c_uint32]
+    library.feedback.restype = C.c_uint64
+    pure = binary(directory, "pure")
+    driver = extension(bridge_dir, "driver")
+    direct = extension(bridge_dir, "direct")
+    static_lib = C.CDLL(str(binary(bridge_dir, "direct")))
+    pairs = {"binding": (direct, static_lib), "reusable": (driver, library)}
+    traces = {name: trace(bound(*pair), signals(SEED)) for name, pair in pairs.items()}
+    if len(set(traces.values())) != 1:
+        raise AssertionError(traces)
+    expected = measure_pure(pure, CHECK, 0, SEED)[1]
+    if measure_batch(library, CHECK, 0, SEED)[1] != expected:
+        raise AssertionError("Batch mismatch")
+    ref_path = args.output / "reference.json"
+    if ref_path.is_file():
+        ref = json.loads(ref_path.read_text(encoding="utf-8"))
+        if ref["trace"] != traces["reusable"] or ref["total"] != expected:
+            raise AssertionError("SimulationRuntime disagrees")
+    if traces["reusable"] != EXPECTED["trace"] or expected != EXPECTED["total"]:
+        raise AssertionError(("Pinned Python oracle disagrees", traces, expected))
+
+    records = []
+    rng = random.Random(601)
+    for index in range(args.repeats):
+        seed = SEED + index
+        table = signals(seed)
+        names = ["pure", "batch", "binding", "reusable", "pure_reset", "batch_reset"]
+        rng.shuffle(names)
+        result = dict(seed=seed, order=names)
+        totals = {}
+        for name in names:
+            period = 128 if name.endswith("_reset") else 0
+            if name.startswith("pure"):
+                elapsed, total = measure_pure(pure, args.steps, period, seed)
+            elif name.startswith("batch"):
+                elapsed, total = measure_batch(library, args.steps, period, seed)
+            else:
+                elapsed, total = loop(bound(*pairs[name]), table, args.steps)
+            if total != totals.setdefault(str(period), total) or not 0 < total < args.steps:
+                raise AssertionError((name, totals, total))
+            result[name] = round(elapsed / args.steps, 4)
+        result["totals"] = totals
+        records.append(result)
+    return dict(trace=traces["reusable"], steps=args.steps, trials=records)
+
+
+def write(destination, data):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("label")
+    parser.add_argument("--compiler", default="auto")
+    parser.add_argument("--reference", action="store_true")
+    parser.add_argument("--output", type=Path, default=HERE / "results")
+    parser.add_argument("--steps", type=int, default=1048576)
+    parser.add_argument("--repeats", type=int, default=7)
+    parser.add_argument("--bridge", help="Use a different compiler to simulate a distributed binding")
+    args = parser.parse_args()
+    out = args.output / (args.label + ".json")
+    result = dict(python=sys.version.split()[0], platform=platform.platform(), machine=platform.machine(),
+                  runner=os.environ.get("ImageVersion"), label=args.label)
+    if args.reference:
+        result.update(reference(args.repeats))
+        write(out, result)
+        print("SimulationRuntime", round(statistics.median(result["ns"]), 1), "ns/step",
+              result["trace"], result["total"])
+        return
+    # On Windows a loaded DLL cannot be overwritten or unlinked. Each runner is disposable.
+    root = Path(tempfile.mkdtemp(prefix="fcstm "))
+    directory = root / "native"
+    result["configure_ms"] = configure(directory, args.compiler, extra=["-DBUILD_REFERENCE=ON"])
+    result.update(identity(directory))
+    result["build_ms"] = build(directory)
+    digest = check(str(binary(directory)), distinguishing=True)
+    if digest != EXPECTED["model"]:
+        raise AssertionError("Wrong cold model")
+    result["pure_ms"] = build(directory, "pure")
+    write(out, result)
+    bridge_dir = root / "extensions"
+    result["bridge_configure_ms"] = configure(bridge_dir, args.bridge or args.compiler, extra=[
+        "-DBUILD_BINDINGS=ON", "-DPython3_EXECUTABLE:FILEPATH=" + Path(sys.executable).as_posix()])
+    result["bridge_compiler"] = identity(bridge_dir)
+    result["bridge_build_ms"] = build(bridge_dir, "bindings")
+    result.update(compare(directory, bridge_dir, args))
+    write(out, result)
+    medians = {k: round(statistics.median(row[k] for row in result["trials"]), 2)
+               for k in ("pure", "batch", "binding", "reusable", "pure_reset", "batch_reset")}
+    print(args.label, result["compiler"], result["selection"], medians, "ns/step", flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        # Show the native build or reference process diagnostic for the failed run.
+        print(error.output.decode("utf-8", "replace")[-3500:])
+        raise

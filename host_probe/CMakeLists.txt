@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.28...3.31)
+project(ProbeNativePython C)
+add_library(abi SHARED probe.c)
+file(WRITE "${CMAKE_BINARY_DIR}/compiler" "${CMAKE_C_COMPILER}")
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/library" CONTENT "$<TARGET_FILE:abi>")

@@ -1,0 +1,130 @@
+name: Installed driver on Windows ARM
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Exact pyfcstm commit under test
+        type: string
+        default: '01aa8a60b2b8e0d40e5422ac7431e29339e7cb21'
+        required: true
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HansBug/pyfcstm
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - name: Render a real model on a host with all base wheels
+        env:
+          TARGET: ${{ inputs.source }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          python -m pip install -q build -r requirements.txt
+          make tpl
+          python -m build --sdist native --outdir payload
+          python - <<'PY'
+          from pathlib import Path
+          from pyfcstm.model import load_state_machine_from_file
+          from pyfcstm.simulate.compiled._render import render_model
+          model = load_state_machine_from_file("test/fixtures/simulate_semantics/cases/input_calculation.fcstm")
+          render_model(model, Path("payload/model"))
+          PY
+          cp -r pyfcstm/simulate/compiled/assets payload/assets
+          cat > payload/check.py <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          from time import perf_counter
+          from pyfcstm_native import _driver
+
+          path = Path(sys.argv[1]).resolve()
+          key, layout = re.findall(r'"([0-9a-f]{64})"', Path(sys.argv[2]).read_text(encoding='ascii'))
+          library = _driver.open_model(str(path), key, layout)
+          start = (None, (None, None), (None,))
+          session = library.create(start)
+          session.begin((0.5,), ())
+          assert session.snapshot()[4] == (1, 1.0)
+          session.finish(True)
+          session.enable_fast(True)
+          step = session.bind(1, (0,), ())
+          assert step((3.0,)) == 6.0
+          begin = perf_counter()
+          last = 0
+          for i in range(1048576):
+              last = step((float((int(last) ^ i) & 7),))
+          elapsed = perf_counter() - begin
+          assert session.count == 1048578 and session.snapshot()[4] == (1048578, last)
+          packet = library.pack(((start, 0, (((0.25,), ()),)),) * 256, True)
+          batch = library.run_cases(packet, (1,), False, False, False)
+          assert all(batch.item(j)[2] == 1 and batch.item(j)[3] == (0.5,) for j in range(256))
+          session.close()
+          print('PASS driver, one live session, 1048576 feedback steps and 256 independent cases', round(elapsed, 4), 's')
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: source-model
+          path: payload/
+          retention-days: 7
+          if-no-files-found: error
+
+  host:
+    needs: render
+    runs-on: windows-11-arm
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+          architecture: ${{ matrix.arch }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: source-model
+          path: payload
+      - name: Check Python ABI, CMake discovery and both toolchains
+        shell: cmd
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          if /I "%TARGET_ARCH%"=="x64" set "RUNNER_ARCH=X64"
+          call activate-msvc.cmd
+          if errorlevel 1 exit /b 1
+          cd payload
+          python -VV
+          python -c "import sysconfig,os; print(sysconfig.get_platform()); assert sysconfig.get_platform()==('win-arm64' if os.environ['TARGET_ARCH']=='arm64' else 'win-amd64')"
+          if errorlevel 1 exit /b 1
+          python -m pip download --no-deps --only-binary=:all: "z3-solver<=4.15.4" -d deps
+          if errorlevel 1 (echo UNSUPPORTED - base Z3 dependency lacks a compatible wheel) else (echo Base Z3 wheel found)
+          python -m pip install --upgrade pip
+          if errorlevel 1 exit /b 1
+          python -m pip install "cmake>=3.28,<4" "ninja>=1.11,<2" ziglang==0.15.2
+          if errorlevel 1 exit /b 1
+          for %%w in (pyfcstm_native-*.tar.gz) do python -m pip install --no-deps --no-cache-dir "%%w"
+          if errorlevel 1 exit /b 1
+          python -c "import sys,ninja,ziglang,pathlib; print(sys.executable, ninja.BIN_DIR, ziglang.__file__); pathlib.Path('configure.cmd').write_text('set NINJA='+str(pathlib.Path(ninja.BIN_DIR)/'ninja.exe')+'\nset ZIG='+str(pathlib.Path(ziglang.__file__).with_name('zig.exe'))+'\nset CPY='+sys.executable+'\n')"
+          if errorlevel 1 exit /b 1
+          call configure.cmd
+          for %%c in (auto zig) do (
+            cmake -S assets -B build-%%c -G Ninja "-DFC_PYTHON=%CPY%" "-DFC_HOST=windows-%TARGET_ARCH%" "-DFC_SOURCE:PATH=%CD%\model" -DFC_MODE=%%c -DFC_POINTER_SIZE=8 "-DFC_ZIG:FILEPATH=%ZIG%" "-DCMAKE_MAKE_PROGRAM:FILEPATH=%NINJA%" -DCMAKE_BUILD_TYPE=Release
+            if errorlevel 1 exit /b 1
+            ninja -C build-%%c model
+            if errorlevel 1 exit /b 1
+            type build-%%c\identity.txt
+            python -I check.py build-%%c\model.dll model\stamp.h
+            if errorlevel 1 exit /b 1
+          )

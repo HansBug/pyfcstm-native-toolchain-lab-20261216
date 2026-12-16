@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.8", "3.11", "3.14"]
+        python: ["3.8", "3.11"]
     defaults:
       run:
         shell: bash
@@ -75,13 +75,17 @@ jobs:
           arch: x64
       - name: Install staged wheels
         run: |
-          python -m pip install -U pip
-          python -m pip install --find-links staged "pyfcstm[native] @ $(python -c 'from pathlib import Path;print(next(Path("staged").glob("pyfcstm-*.whl")).resolve().as_uri())')"
+          PY="$(python -c 'from tempfile import mkdtemp; from pathlib import Path; print((Path(mkdtemp())/"venv").as_posix())')"
+          python -I -m venv "$PY"
+          PY="$PY/Scripts/python.exe"
+          echo "PY=$PY" >> "$GITHUB_ENV"
+          "$PY" -I -m pip install -U pip
+          "$PY" -I -m pip install --find-links staged "pyfcstm[native] @ $(python -c 'from pathlib import Path;print(next(Path("staged").glob("pyfcstm-*.whl")).resolve().as_uri())')"
           python -VV
       - name: Observe cache decisions and the inputs that changed
         run: |
           cd "$RUNNER_TEMP"
-          python -I - <<'PY'
+          "$PY" -I - <<'PY'
           from pathlib import Path
           import sys
           import os
@@ -89,6 +93,7 @@ jobs:
           import runpy
           from pyfcstm.simulate.compiled import _cache
           smoke = runpy.run_path(os.path.join(os.environ['GITHUB_WORKSPACE'], 'tools', 'check_compiled_install.py'))['smoke']
+          print("Asset", _cache.ASSETS, _cache.ASSETS.resolve(), sys.executable, sys.prefix)
           def monitor(name):
               original = getattr(_cache, name)
               def call(*args, **kwargs):

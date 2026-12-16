@@ -1,0 +1,143 @@
+name: Verify CMake probe cleanup with deeply nested Windows benchmark output
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compare:
+    strategy:
+      matrix:
+        include:
+          - host: windows-2022
+            target: windows-x64
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      TARGET: ${{ matrix.target }}
+      PYFCSTM_BENCH_COMMIT: 15e7ceff29b1ed1150db135ecb864fb7a48edbb2
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HansBug/pyfcstm
+          ref: 15e7ceff29b1ed1150db135ecb864fb7a48edbb2
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: staged
+          path: staged
+          github-token: ${{ github.token }}
+          run-id: 49879217842
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: diagnostic
+          persist-credentials: false
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        if: runner.os == 'Windows'
+        with:
+          arch: x64
+      - name: Install the two repaired distributions
+        run: |
+          python -VV
+          python -m pip install -U pip packaging
+          python tools/build_compiled_wheels.py --target "$TARGET" --host-only \
+            --source staged/pyfcstm_native-*.tar.gz --model staged/model --output verified
+          cp staged/pyfcstm-*.whl verified/
+          python -m pip install --find-links verified "pyfcstm[compiled] @ $(python -c 'from pathlib import Path;print(next(Path("verified").glob("pyfcstm-*.whl")).resolve().as_uri())')"
+          python -m pip check
+      - name: Run every model and all direct controls on the same runner
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            tools=$(dirname "$(command -v cl.exe)")
+            export PATH="$tools:$PATH" DISTUTILS_USE_SDK=1 MSSdk=1
+          fi
+          git apply - <<'PATCH'
+          diff --git a/benchmarks/simulation/CMakeLists.txt b/benchmarks/simulation/CMakeLists.txt
+          index e930a299..60d35d52 100644
+          --- a/benchmarks/simulation/CMakeLists.txt
+          +++ b/benchmarks/simulation/CMakeLists.txt
+          @@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.28...3.31)
+           project(SimulationControls C)
+           
+           find_package(Python3 REQUIRED COMPONENTS Interpreter Development.Module)
+          +set(CONTROL_DIR "${CMAKE_BINARY_DIR}" CACHE PATH "Persistent directory for the direct controls")
+          +set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CONTROL_DIR}")
+          +set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CONTROL_DIR}")
+           Python3_add_library(_control MODULE WITH_SOABI "${SOURCE}/direct.c")
+           
+           function(native_options name)
+          @@ -16,7 +19,7 @@ function(native_options name)
+                   target_link_libraries(${name} PRIVATE m)
+               endif()
+               set_target_properties(${name} PROPERTIES C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+          -    file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/${name}.txt" CONTENT "$<TARGET_FILE:${name}>")
+          +    file(GENERATE OUTPUT "${CONTROL_DIR}/${name}.txt" CONTENT "$<TARGET_FILE:${name}>")
+           endfunction()
+           
+           native_options(_control)
+          diff --git a/benchmarks/simulation/run.py b/benchmarks/simulation/run.py
+          index a7bf06b1..fc7ae794 100644
+          --- a/benchmarks/simulation/run.py
+          +++ b/benchmarks/simulation/run.py
+          @@ -39,13 +39,18 @@ def build_control(model, root, compiler, trace=False):
+               ninja_bin = Path(ninja.BIN_DIR) / ("ninja" + suffix)
+               # FindPython3 forwards paths through a CMake macro. Backslashes in a
+               # Windows build path would become escape sequences on the second parse.
+          -    subprocess.run([cmake_bin, "-S", str(HERE), "-B", str(build), "-G", "Ninja",
+          -                    "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_MAKE_PROGRAM:FILEPATH=" + ninja_bin.as_posix(),
+          -                    "-DCMAKE_C_COMPILER:FILEPATH=" + Path(compiler).as_posix(),
+          -                    "-DSOURCE:PATH=" + src.absolute().as_posix(),
+          -                    "-DPython3_EXECUTABLE:FILEPATH=" + Path(sys.executable).as_posix(),
+          -                    "-DINCLUDE_TRACE=" + ("ON" if trace else "OFF")], check=True)
+          -    subprocess.run([cmake_bin, "--build", str(build)], check=True)
+          +    # MSVC's resource compiler also needs a short CMake scratch path.
+          +    # Keep the final controls in the output directory so that loading a
+          +    # DLL never holds a file in the temporary tree open during cleanup.
+          +    with TemporaryDirectory() as scratch:
+          +        subprocess.run([cmake_bin, "-S", str(HERE), "-B", scratch, "-G", "Ninja",
+          +                        "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_MAKE_PROGRAM:FILEPATH=" + ninja_bin.as_posix(),
+          +                        "-DCMAKE_C_COMPILER:FILEPATH=" + Path(compiler).as_posix(),
+          +                        "-DCONTROL_DIR:PATH=" + build.absolute().as_posix(),
+          +                        "-DSOURCE:PATH=" + src.absolute().as_posix(),
+          +                        "-DPython3_EXECUTABLE:FILEPATH=" + Path(sys.executable).as_posix(),
+          +                        "-DINCLUDE_TRACE=" + ("ON" if trace else "OFF")], check=True)
+          +        subprocess.run([cmake_bin, "--build", scratch], check=True)
+               location = (build / "_control.txt").read_text("utf-8")
+               spec = importlib.util.spec_from_file_location("_control", location)
+               module = importlib.util.module_from_spec(spec)
+          PATCH
+          git diff --stat
+          mkdir -p sandbox/{benchmarks,test/fixtures/simulate_semantics}
+          cp -r benchmarks/simulation sandbox/benchmarks/
+          cp -r test/fixtures/simulate_semantics/cases sandbox/test/fixtures/simulate_semantics/
+          cp diagnostic/clock_probe.py sandbox/
+          cd sandbox
+          python clock_probe.py
+          python - <<'PY'
+          from pathlib import Path
+          roots = list(Path('dual/work-0').glob('*/*/control'))
+          assert len(roots) == 10
+          for control in roots:
+              assert not (control / 'CMakeFiles').exists()
+              for name in ('_control', 'reference', 'standalone'):
+                  path = Path((control / (name + '.txt')).read_text())
+                  assert path.is_file() and path.parent.samefile(control)
+          print('Verified all controls after removing scratch trees.')
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: clocks-fixed-${{ matrix.target }}
+          path: |
+            sandbox/dual/*.csv
+            sandbox/dual/environment.json
+          if-no-files-found: error
+          retention-days: 7

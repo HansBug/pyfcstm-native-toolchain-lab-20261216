@@ -1,0 +1,182 @@
+name: Validate the control build in temporary Windows paths
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Exact pyfcstm commit under test
+        type: string
+        default: 'ed9086645593f422b96081cc14c7694fc05646b6'
+        required: true
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HansBug/pyfcstm
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+          submodules: recursive
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - name: Render a real model on a host with all base wheels
+        env:
+          TARGET: ${{ inputs.source }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          python -m pip install -q build -r requirements.txt
+          make build_info
+          python -m build --sdist native --outdir payload
+          python -m build --wheel --outdir payload .
+          python -m tools.check_native_wheel --render payload/model
+      - uses: actions/upload-artifact@v7
+        with:
+          name: staged
+          path: payload/
+          retention-days: 3
+          if-no-files-found: error
+  install:
+    needs: render
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: windows-11-arm
+            arch: arm64
+          - host: windows-2022
+            arch: x64
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYFCSTM_BENCH_COMMIT: ${{ inputs.source }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HansBug/pyfcstm
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: staged
+          path: staged
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+          architecture: ${{ matrix.arch }}
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        with:
+          arch: ${{ matrix.arch }}
+      - name: Build the native wheel using cibuildwheel
+        run: |
+          python -VV
+          python -m pip install -U pip packaging setuptools wheel
+          python tools/build_compiled_wheels.py --target windows-${{ matrix.arch }} --host-only \
+            --source staged/pyfcstm_native-*.tar.gz --model staged/model --output verified
+          cp staged/pyfcstm-*.whl verified/
+      - name: Stage the matching Windows ARM64 solver for this run
+        if: matrix.arch == 'arm64'
+        run: |
+          python - <<'PY'
+          """Create an ephemeral CPython wheel from the matching upstream Windows ARM64 binaries."""
+          import hashlib
+          import os
+          import platform
+          import struct
+          import subprocess
+          import sys
+          import tarfile
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+
+          assert platform.machine().lower() == "arm64" and sys.platform == "win32"
+          def download(filename, url, expected):
+              urllib.request.urlretrieve(url, filename)
+              assert hashlib.sha256(Path(filename).read_bytes()).hexdigest() == expected
+
+          download("z3.tar.gz", "https://files.pythonhosted.org/packages/8a/8e/0c8f17309549d2e5cde9a3ccefa6365437f1e7bafe71878eaf9478e47b18/z3_solver-4.15.4.0.tar.gz",
+                   "928c29b58c4eb62106da51c1914f6a4a55d0441f8f48a81b9da07950434a8946")
+          download("win.zip", "https://github.com/Z3Prover/z3/releases/download/z3-4.15.4/z3-4.15.4-arm64-win.zip",
+                   "318e108a5383b19a0a47133970c5d3e14c2ca08581539e2d283d526450893cb9")
+          with zipfile.ZipFile("win.zip") as f:
+              f.extractall()
+          with tarfile.open("z3.tar.gz") as f:
+              f.extractall(filter="data")
+          sdk = Path("z3-4.15.4-arm64-win").resolve()
+          dll = (sdk / "bin/libz3.dll").read_bytes()
+          assert struct.unpack_from("<H", dll, struct.unpack_from("<I", dll, 60)[0] + 4)[0] == 0xaa64
+          config = Path("z3_solver-4.15.4.0/setup.py")
+          text = config.read_text("utf-8")
+          anchor = '("win", "x86"): "win32",'
+          assert text.count(anchor) == 1
+          config.write_text(text.replace(anchor, anchor+'\n                ("win", "arm64"): "win_arm64",'), "utf-8")
+          subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation",
+                          "-w", "solver", str(config.parent.resolve())], env=dict(os.environ, PACKAGE_FROM_RELEASE=str(sdk)), check=True)
+          wheel, = Path("solver").glob("*win_arm64.whl")
+          with zipfile.ZipFile(wheel) as f:
+              assert f.read("z3/lib/libz3.dll") == dll
+          print(wheel, hashlib.sha256(dll).hexdigest())
+          PY
+          python -m pip install --no-index solver/*.whl
+          python -I -c "import z3; print(z3.get_version_string()); assert z3.Solver().check() == z3.sat"
+      - name: Resolve actual Python dependencies then test offline
+        run: |
+          tools=$(dirname "$(command -v cl.exe)")
+          export PATH="$tools:$PATH" DISTUTILS_USE_SDK=1 MSSdk=1
+          if [[ '${{ matrix.arch }}' == arm64 ]]; then export PIP_FIND_LINKS="$(python -c "import pathlib; print(pathlib.Path('solver').resolve().as_uri())")"; fi
+          python tools/check_compiled_install.py --wheelhouse verified --populate
+          for extra in base native compiled; do
+            python tools/check_compiled_install.py --wheelhouse verified --extra "$extra"
+          done
+      - name: Apply the proposed Windows path fix to the standalone comparison
+        run: |
+          git apply --verbose - <<'PATCH'
+          diff --git a/benchmarks/simulation/run.py b/benchmarks/simulation/run.py
+          index 7c3e4739..a7bf06b1 100644
+          --- a/benchmarks/simulation/run.py
+          +++ b/benchmarks/simulation/run.py
+          @@ -36,11 +36,14 @@ def build_control(model, root, compiler, trace=False):
+                   StateMachineCodeRenderer(str(template)).render(model=model, output_dir=str(src))
+               suffix = ".exe" if os.name == "nt" else ""
+               cmake_bin = str(Path(cmake.CMAKE_BIN_DIR) / ("cmake" + suffix))
+          -    ninja_bin = str(Path(ninja.BIN_DIR) / ("ninja" + suffix))
+          +    ninja_bin = Path(ninja.BIN_DIR) / ("ninja" + suffix)
+          +    # FindPython3 forwards paths through a CMake macro. Backslashes in a
+          +    # Windows build path would become escape sequences on the second parse.
+               subprocess.run([cmake_bin, "-S", str(HERE), "-B", str(build), "-G", "Ninja",
+          -                    "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_MAKE_PROGRAM=" + ninja_bin,
+          -                    "-DCMAKE_C_COMPILER=" + str(compiler), "-DSOURCE=" + str(src),
+          -                    "-DPython3_EXECUTABLE=" + sys.executable,
+          +                    "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_MAKE_PROGRAM:FILEPATH=" + ninja_bin.as_posix(),
+          +                    "-DCMAKE_C_COMPILER:FILEPATH=" + Path(compiler).as_posix(),
+          +                    "-DSOURCE:PATH=" + src.absolute().as_posix(),
+          +                    "-DPython3_EXECUTABLE:FILEPATH=" + Path(sys.executable).as_posix(),
+                               "-DINCLUDE_TRACE=" + ("ON" if trace else "OFF")], check=True)
+               subprocess.run([cmake_bin, "--build", str(build)], check=True)
+               location = (build / "_control.txt").read_text("utf-8")
+          PATCH
+          git diff --stat
+      - name: Compare to locally compiled native controls
+        run: |
+          python tools/check_compiled_install.py --wheelhouse verified --extra compiled --benchmark host
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: comparison-windows-${{ matrix.arch }}
+          path: |
+            host/*.csv
+            host/environment.json
+          if-no-files-found: warn
+          retention-days: 5

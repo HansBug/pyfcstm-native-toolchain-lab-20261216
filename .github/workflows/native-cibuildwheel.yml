@@ -158,10 +158,6 @@ jobs:
       CIBW_ARCHS: ${{ matrix.arch }}
       PYTHONUTF8: '1'
     steps:
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
-        if: matrix.qemu
-        with:
-          platforms: ${{ matrix.qemu }}
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'

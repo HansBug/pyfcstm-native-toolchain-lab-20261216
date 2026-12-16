@@ -51,6 +51,9 @@ def direct(source, result, info):
                     "-fvisibility=hidden", "-dynamiclib" if sys.platform == "darwin" else "-shared"]
         if os.name != "nt":
             command.append("-fPIC")
+        if info["id"] == "AppleClang":
+            sdk = subprocess.check_output(["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True).strip()
+            command.extend(["-isysroot", sdk])
         command += ["workload.c", "-o", result.name]
         if os.name != "nt":
             command.append("-lm")

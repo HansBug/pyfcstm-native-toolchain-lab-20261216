@@ -85,6 +85,25 @@ def measure_batch(library, count, period, seed):
     return perf_counter_ns() - begin, total
 
 
+def campaign_oracle(runtime_factory, event_paths):
+    digest = 14695981039346656037
+    for j in range(64):
+        runtime = runtime_factory()
+        x = ((SEED + 0x9e3779b9 * j) & 0xffffffff) | 1
+        value = 0
+        for _ in range(128):
+            x ^= (x << 13) & 0xffffffff
+            x ^= x >> 17
+            x ^= (x << 5) & 0xffffffff
+            fault = (x >> 5) & 1
+            requested = ((x >> 17) & 1) ^ value
+            event = (event_paths[(x >> 15) & 1],) if (x & 15) == 0 else None
+            runtime.cycle(event, inputs={"fault": fault, "requested": requested})
+            value = runtime.vars["motor"]
+            digest = ((digest ^ value) * 1099511628211) & 0xffffffffffffffff
+    return str(digest)
+
+
 def reference(repeats):
     from pyfcstm.model import load_state_machine_from_text
     from pyfcstm.simulate import SimulationRuntime
@@ -119,7 +138,76 @@ def reference(repeats):
             value = runtime.vars["motor"]
             total += value
         samples.append((perf_counter_ns() - begin) / CHECK)
-    return dict(trace=digest, ns=samples, steps=CHECK, total=total)
+    return dict(trace=digest, ns=samples, steps=CHECK, total=total, random_digest=campaign_oracle(start, ids))
+
+
+def paired_trials(directory, library, pairs, args):
+    pure = binary(directory, "pure")
+    library.random_cases.argtypes = [C.c_uint32, C.c_uint32, C.c_uint32]
+    library.random_cases.restype = C.c_uint64
+    expected_random = str(library.random_cases(SEED, 64, 128))
+    if expected_random != EXPECTED["random_digest"]:
+        raise AssertionError("Python and C disagree on the random campaign")
+    orders = [("pure", "batch"), ("binding", "reusable"), ("pure_cases", "batch_cases")]
+    rng = random.Random(136)
+    records = []
+    for index in range(args.repeats):
+        seed = SEED + index
+        table = signals(seed)
+        rng.shuffle(orders)
+        record = {"seed": seed, "order": [], "hashes": {}, "times": {}}
+        for left, right in orders:
+            names = [left, right, right, left]
+            if index % 2:
+                names = [right, left, left, right]
+            record["order"].extend(names)
+            for name in names:
+                count = args.steps
+                if name.endswith("_cases"):
+                    count = args.cases * 128
+                    if name == "pure_cases":
+                        data = subprocess.check_output([str(pure), str(args.cases), "128", str(seed), "cases"],
+                                                       timeout=120)
+                        elapsed, total = map(int, data.split())
+                    else:
+                        begin = perf_counter_ns()
+                        total = library.random_cases(seed, args.cases, 128)
+                        elapsed = perf_counter_ns() - begin
+                    key = "random"
+                else:
+                    key = "feedback"
+                    if name == "pure":
+                        elapsed, total = measure_pure(pure, count, 0, seed)
+                    elif name == "batch":
+                        elapsed, total = measure_batch(library, count, 0, seed)
+                    else:
+                        elapsed, total = loop(bound(*pairs[name]), table, count)
+                if not total or str(total) != record["hashes"].setdefault(key, str(total)):
+                    raise AssertionError((name, total, record["hashes"]))
+                record["times"].setdefault(name, []).append(round(elapsed / count, 4))
+        record.update({name: statistics.mean(times) for name, times in record["times"].items()})
+        records.append(record)
+    return records
+
+
+def startup_costs(root, directory, driver, library):
+    loads = []
+    instances = []
+    step = bound(driver, library)
+    for i in range(9):
+        path = root / ("isolated-copy-%d" % i + binary(directory).suffix)
+        shutil.copyfile(binary(directory), path)
+        begin = perf_counter_ns()
+        dll = C.CDLL(str(path))
+        step = bound(driver, dll)
+        step((1, 1, -1))
+        loads.append((perf_counter_ns() - begin) / 1e6)
+        begin = perf_counter_ns()
+        for _ in range(1024):
+            step = bound(driver, library)
+            step((1, 1, -1))
+        instances.append((perf_counter_ns() - begin) / 1024)
+    return dict(load_first_step_ms=loads, instance_first_step_ns=instances)
 
 
 def compare(directory, bridge_dir, args):
@@ -145,6 +233,12 @@ def compare(directory, bridge_dir, args):
     if traces["reusable"] != EXPECTED["trace"] or expected != EXPECTED["total"]:
         raise AssertionError(("Pinned Python oracle disagrees", traces, expected))
 
+    if args.paired:
+        result = startup_costs(directory.parent, directory, driver, library)
+        result.update(trace=traces["reusable"], steps=args.steps, cases=args.cases, length=128,
+                      random_digest=EXPECTED["random_digest"],
+                      trials=paired_trials(directory, library, pairs, args))
+        return result
     records = []
     rng = random.Random(601)
     for index in range(args.repeats):
@@ -181,6 +275,8 @@ def main():
     parser.add_argument("--compiler", default="auto")
     parser.add_argument("--reference", action="store_true")
     parser.add_argument("--output", type=Path, default=HERE / "results")
+    parser.add_argument("--paired", action="store_true")
+    parser.add_argument("--cases", type=int, default=16384)
     parser.add_argument("--steps", type=int, default=1048576)
     parser.add_argument("--repeats", type=int, default=7)
     parser.add_argument("--bridge-dir", type=Path, help="Directory with prebuilt lab extensions")
@@ -223,7 +319,8 @@ def main():
     result.update(compare(directory, bridge_dir, args))
     write(out, result)
     medians = {k: round(statistics.median(row[k] for row in result["trials"]), 2)
-               for k in ("pure", "batch", "binding", "reusable", "pure_reset", "batch_reset")}
+               for k in (("pure", "batch", "binding", "reusable", "pure_cases", "batch_cases")
+                         if args.paired else ("pure", "batch", "binding", "reusable", "pure_reset", "batch_reset"))}
     print(args.label, result["compiler"], result["selection"], medians, "ns/step", flush=True)
 
 

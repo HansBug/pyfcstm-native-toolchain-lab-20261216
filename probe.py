@@ -70,6 +70,25 @@ def reject_bad_requests(root):
     return len(tests) + 1
 
 
+def reject_model_error(root):
+    src = root / "broken source"
+    src.mkdir()
+    shutil.copyfile(HERE / "CMakeLists.txt", src / "CMakeLists.txt")
+    shutil.copytree(HERE / "host_probe", src / "host_probe")
+    (src / "workload.c").write_text('#error "model_compile_error_marker"\n', encoding="utf-8")
+    target = root / "invalid model"
+    configure(target, "auto", source=src)
+    before = identity(target)
+    try:
+        build(target)
+    except subprocess.CalledProcessError as error:
+        # A compiler error after selection must be reported under the same compiler.
+        if b"model_compile_error_marker" not in error.output or identity(target) != before:
+            raise
+        return before["selection"]
+    raise AssertionError("The build ignored the invalid model")
+
+
 def probe(destination, label):
     root = Path(tempfile.mkdtemp(prefix="native tools "))
     rows = {}
@@ -78,6 +97,7 @@ def probe(destination, label):
     destination.mkdir(exist_ok=True, parents=True)
     data["rejections"] = reject_bad_requests(root)
     attempt(rows, "auto", root, "auto")
+    data["model_error_under"] = reject_model_error(root)
     attempt(rows, "system", root, "system")
     if zig_binary():
         attempt(rows, "pip-zig", root, "zig", expected=zig_binary())
@@ -139,6 +159,12 @@ def probe(destination, label):
                 "pip-zig", "fixed-args"}
     if label == "developer":
         required.add("cl-path")
+    elif os.name == "nt":
+        required.add("minimal-path")
+        if rows.get("minimal-path", {}).get("selection") != "pip-zig-fallback":
+            raise AssertionError("Expected automatic Zig on the restricted PATH")
+    if sys.platform == "darwin" and "homebrew" in rows:
+        required.add("homebrew")
     if sys.platform.startswith("linux"):
         required.add("gcc-external")
     failed = [key for key in sorted(required) if not rows.get(key, {}).get("digest")]

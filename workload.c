@@ -82,6 +82,35 @@ uint64_t feedback(size_t count, size_t period, uint32_t seed) {
     return total;
 }
 
+/* Independent seeds, closed-loop input generation, fixed bounds and a rolling output hash. */
+#ifndef BENCH_PLAIN
+EXPORTED
+#endif
+uint64_t random_cases(uint32_t seed, uint32_t cases, uint32_t length) {
+    State state;
+    uint64_t digest = UINT64_C(14695981039346656037);
+    for (uint32_t j = 0; j < cases; ++j) {
+        if (!restart(&state))
+            return 0;
+        uint32_t x = (seed + UINT32_C(0x9e3779b9) * j) | 1u;
+        int last = 0;
+        for (uint32_t i = 0; i < length; ++i) {
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            Signal row;
+            row.fault = (int)((x >> 5) & 1u);
+            row.requested = (int)((x >> 17) & 1u) ^ last;
+            row.event = (x & 15u) == 0 ? (int)((x >> 15) & 1u) : -1;
+            last = one(&state, row);
+            if ((unsigned)last > 1)
+                return 0;
+            digest = (digest ^ (uint64_t)last) * UINT64_C(1099511628211);
+        }
+    }
+    return digest;
+}
+
 #ifdef BENCH_PLAIN
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -100,13 +129,13 @@ static double monotonic(void) {
 }
 #endif
 int main(int argc, char **argv) {
-    if (argc != 4)
+    if (argc != 4 && argc != 5)
         return 2;
     size_t count = (size_t)strtoull(argv[1], NULL, 10);
     size_t period = (size_t)strtoull(argv[2], NULL, 10);
     uint32_t seed = (uint32_t)strtoul(argv[3], NULL, 10);
     double start = monotonic();
-    uint64_t total = feedback(count, period, seed);
+    uint64_t total = argc == 5 ? random_cases(seed, (uint32_t)count, (uint32_t)period) : feedback(count, period, seed);
     double elapsed = monotonic() - start;
     if (total == UINT64_MAX)
         return 3;

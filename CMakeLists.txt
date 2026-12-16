@@ -66,6 +66,11 @@ if(origin MATCHES "^(explicit-zig|pip-zig-fallback)$" AND NOT DEFINED FCSTM_SELE
 endif()
 
 message(STATUS "FCSTM selection = ${origin}")
+# Experimental, guarded control for the exact packaged zig cc invocation only.
+if(LAB_ZIG_MODEL_ONLY AND origin MATCHES "^(explicit-zig|pip-zig-fallback)$")
+    include(zig_model.cmake)
+    return()
+endif()
 enable_language(C)
 set(FCSTM_SELECTED "${origin}" CACHE INTERNAL "Compiler selection for this build directory")
 message(STATUS "FCSTM C driver = ${CMAKE_C_COMPILER} ${CMAKE_C_COMPILER_ARG1}")

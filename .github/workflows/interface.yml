@@ -1,0 +1,50 @@
+name: Common runtime API and native-only factory
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  interface:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel, macos-26, windows-2022, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          architecture: ${{ matrix.os == 'windows-11-arm' && 'x64' || runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: HansBug/pyfcstm
+          ref: 6afd1c5ac78034d0c549a505e998a72f35d5db94
+          path: upstream
+          sparse-checkout: |
+            pyfcstm
+            templates/c
+          persist-credentials: false
+      - name: Set up Python and build only the reusable extension
+        run: |
+          python -m pip install --only-binary=:all: -r requirements.txt
+          python -m pip install --only-binary=z3-solver,lxml -r upstream/requirements.txt
+          python prepare_bridge.py prebuilt --only-driver
+      - name: Verify normal calls, bound steps, snapshot isolation, seed replay and errors
+        env:
+          PYTHONPATH: ${{ github.workspace }}/upstream
+        run: |
+          python render.py
+          python interface_check.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: api-${{ matrix.os }}
+          path: results/*.json
+          if-no-files-found: error
+          retention-days: 7

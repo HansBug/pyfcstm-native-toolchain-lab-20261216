@@ -1,0 +1,218 @@
+name: Exercise cibuildwheel with one driver sdist
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Exact pyfcstm commit under test
+        type: string
+        default: '01aa8a60b2b8e0d40e5422ac7431e29339e7cb21'
+        required: true
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HansBug/pyfcstm
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - name: Render a real model on a host with all base wheels
+        env:
+          TARGET: ${{ inputs.source }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          python -m pip install -q build -r requirements.txt
+          make tpl
+          python -m build --sdist native --outdir payload
+          python - <<'PY'
+          from pathlib import Path
+          from pyfcstm.model import load_state_machine_from_file
+          from pyfcstm.simulate.compiled._render import render_model
+          model = load_state_machine_from_file("test/fixtures/simulate_semantics/cases/input_calculation.fcstm")
+          render_model(model, Path("payload/model"))
+          PY
+          cat > payload/check_native_wheel.py <<'PY'
+          """Exercise each installed driver wheel with a real rendered simulation."""
+          
+          import argparse
+          import os
+          import re
+          import subprocess
+          import sys
+          import zipfile
+          from pathlib import Path
+          
+          
+          def render(directory):
+              """Stage the model once, without requiring the DSL toolchain on each CPU."""
+              from pyfcstm.model import load_state_machine_from_file
+              from pyfcstm.simulate.compiled._render import render_model
+          
+              model = load_state_machine_from_file("test/fixtures/simulate_semantics/cases/input_calculation.fcstm")
+              render_model(model, directory)
+          
+          
+          def build_model(source):
+              """Compile in cibuildwheel's test directory with the target C compiler."""
+              if os.name == "nt":
+                  command = ["cl", "/nologo", "/LD", "/O2", "/std:c11", "/utf-8", str(source), "/Fe:model.dll"]
+                  result = "model.dll"
+              else:
+                  shared = "-dynamiclib" if sys.platform == "darwin" else "-shared"
+                  command = ["cc", "-O3", "-std=c99", "-fPIC", shared, str(source), "-lm", "-o", "model.so"]
+                  result = "model.so"
+              subprocess.run(command, check=True)
+              return Path(result).resolve()
+          
+          
+          def exercise(wheel, directory):
+              """Compare the installed binary byte for byte, then cross the actual model ABI."""
+              from pyfcstm_native import _driver
+          
+              binary = Path(_driver.__file__).resolve()
+              with zipfile.ZipFile(wheel) as archive:
+                  if (Path(sys.prefix).resolve() not in binary.parents or
+                          archive.read("pyfcstm_native/" + binary.name) != binary.read_bytes()):
+                      raise RuntimeError("Expected the driver installed from " + wheel.name)
+              key, layout = re.findall(r'"([0-9a-f]{64})"', (directory / "stamp.h").read_text(encoding="ascii"))
+              model = build_model(directory / "model.c")
+              library = _driver.open_model(str(model), key, layout)
+              start = (None, (None, None), (None,))
+              session = library.create(start)
+              session.begin((0.5,), ())
+              if session.snapshot()[4] != (1, 1.0):
+                  raise RuntimeError("The first tick produced the wrong state")
+              session.finish(True)
+              session.enable_fast(True)
+              step = session.bind(1, (0,), ())
+              last = 3.0
+              for _ in range(4096):
+                  last = step((last / 2.0,))
+              if last != 3.0 or session.count != 4097 or session.snapshot()[4] != (4097, 3.0):
+                  raise RuntimeError("Bound feedback diverged")
+              session.close()
+              packet = library.pack(((start, 0, (((0.25,), ()),)),) * 256, True)
+              batch = library.run_cases(packet, (1,), False, False, False)
+              for index in range(256):
+                  if batch.item(index)[2:4] != (1, (0.5,)):
+                      raise RuntimeError(f"Independent case {index} diverged")
+              print("PYFCSTM_WHEEL_TESTED", wheel.name, flush=True)
+          
+          
+          def main():
+              parser = argparse.ArgumentParser(description=__doc__)
+              mode = parser.add_mutually_exclusive_group(required=True)
+              mode.add_argument("--render", type=Path)
+              mode.add_argument("--wheel", type=Path)
+              args = parser.parse_args()
+              if args.render:
+                  render(args.render)
+              else:
+                  exercise(args.wheel, Path(__file__).resolve().with_name("model"))
+          
+          
+          if __name__ == "__main__":
+              main()
+          PY
+          cat > payload/cibuildwheel.toml <<'TOML'
+          [tool.cibuildwheel]
+          # Run from the isolated staging directory containing the unpacked sdist,
+          # test driver and rendered model. No repository import or base dependencies.
+          test-command = 'python -I "{project}/check_native_wheel.py" --wheel "{wheel}"'
+          container-engine = "docker; disable-host-mount: true"
+          manylinux-x86_64-image = "manylinux2014"
+          manylinux-i686-image = "manylinux2014"
+          manylinux-aarch64-image = "manylinux2014"
+          manylinux-ppc64le-image = "manylinux2014"
+          manylinux-s390x-image = "manylinux2014"
+          
+          TOML
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rendered
+          path: payload/
+          if-no-files-found: error
+          retention-days: 5
+  wheels:
+    needs: render
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, arch: x86_64, older: 'cp3{7,8}-*' }
+          - { os: ubuntu-22.04-arm, arch: aarch64, older: 'cp3{7,8}-*' }
+          - { os: ubuntu-22.04, arch: i686, older: 'cp3{7,8}-*' }
+          - { os: windows-2022, arch: AMD64, msvc: x64, older: 'cp3{7,8}-*' }
+          - { os: windows-2022, arch: x86, msvc: x86, older: 'cp3{7,8}-*' }
+          - { os: windows-11-arm, arch: ARM64, msvc: arm64 }
+          - { os: macos-15-intel, arch: x86_64, older: 'cp3{7,8}-*' }
+          - { os: macos-15, arch: arm64, older: 'cp38-*' }
+          - { os: ubuntu-22.04, arch: armv7l, qemu: arm }
+          - { os: ubuntu-22.04, arch: ppc64le, qemu: ppc64le }
+          - { os: ubuntu-22.04, arch: s390x, qemu: s390x }
+          - { os: ubuntu-22.04, arch: riscv64, qemu: riscv64 }
+    defaults:
+      run:
+        shell: bash
+    env:
+      CIBW_ARCHS: ${{ matrix.arch }}
+      PYTHONUTF8: '1'
+    steps:
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
+        if: matrix.qemu
+        with:
+          platforms: ${{ matrix.qemu }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v8
+        with:
+          name: rendered
+          path: payload
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        if: matrix.msvc
+        with:
+          arch: ${{ matrix.msvc }}
+      - name: Stage the source
+        run: |
+          cd payload
+          python -c "import platform; print(platform.machine())"
+          tar -xzf pyfcstm_native-*.tar.gz
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            command -v cl.exe
+            echo "DISTUTILS_USE_SDK=1" >> "$GITHUB_ENV"
+            echo "MSSdk=1" >> "$GITHUB_ENV"
+          fi
+      - name: Build and install the current ABIs
+        env:
+          CIBW_BUILD: 'cp3{9,10,11,12,13,14}-*'
+        run: |
+          set -eo pipefail
+          cd payload
+          python -m pip install -q cibuildwheel==4.4.0
+          python -m cibuildwheel --config-file cibuildwheel.toml --output-dir ../wheelhouse pyfcstm_native-*/ 2>&1 | tee ../current.log
+      - name: Build and install the early ABIs
+        if: ${{ !cancelled() && matrix.older }}
+        env:
+          CIBW_BUILD: ${{ matrix.older }}
+        run: |
+          set -eo pipefail
+          cd payload
+          python -m pip install -q cibuildwheel==2.23.4
+          python -m cibuildwheel --config-file cibuildwheel.toml --output-dir ../wheelhouse pyfcstm_native-*/ 2>&1 | tee ../early.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cibuildwheel-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl
+          retention-days: 5
+          if-no-files-found: warn

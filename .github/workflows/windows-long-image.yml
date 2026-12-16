@@ -1,0 +1,210 @@
+name: Load a Windows DLL from deep cache paths and benchmark native controls
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Exact pyfcstm commit under test
+        type: string
+        default: 'ed9086645593f422b96081cc14c7694fc05646b6'
+        required: true
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HansBug/pyfcstm
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+          submodules: recursive
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - name: Render a real model on a host with all base wheels
+        env:
+          TARGET: ${{ inputs.source }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          python -m pip install -q build -r requirements.txt
+          git -c core.autocrlf=false apply --verbose - <<'PATCH'
+          --- a/pyfcstm/simulate/compiled/factory.py
+          +++ b/pyfcstm/simulate/compiled/factory.py
+          @@ -1,5 +1,6 @@
+           """Prepare a trusted FCSTM model once and create independent simulators."""
+           
+          +import ntpath
+           import os
+           import shutil
+           from dataclasses import dataclass
+          @@ -44,12 +45,27 @@
+                   ) from error
+           
+           
+          +def _windows_image_path(path):
+          +    """Pass the absolute cache path to LoadLibraryExW in extended form.
+          +
+          +    Normalize separators and parent components before adding the prefix.
+          +    An extended path skips that Win32 normalization and has its own UNC
+          +    spelling. Leave an existing device namespace intact.
+          +    """
+          +    name = ntpath.normpath(str(path))
+          +    if name.startswith(("\\\\?\\", "\\\\.\\")):
+          +        return name
+          +    if name.startswith("\\\\"):
+          +        return "\\\\?\\UNC\\" + name[2:]
+          +    return "\\\\?\\" + name
+          +
+          +
+           def _load(built: BuiltLibrary, layout: ModelLayout):
+               _driver = _require_driver()
+               try:
+                   if os.name == "nt":
+                       # Windows locks the image until the final session releases it.
+          -            return _driver.open_model(str(built.path), layout.key, layout.digest)
+          +            return _driver.open_model(_windows_image_path(built.path), layout.key, layout.digest)
+                   # A truncated file still mapped on POSIX can cause SIGBUS. Map a
+                   # verified private copy, immediately unlinking it after dlopen.
+                   with TemporaryDirectory(dir=str(built.path.parent)) as temp:
+          PATCH
+          make build_info
+          python -m build --sdist native --outdir payload
+          python -m build --wheel --outdir payload .
+          python -m tools.check_native_wheel --render payload/model
+      - uses: actions/upload-artifact@v7
+        with:
+          name: staged
+          path: payload/
+          retention-days: 3
+          if-no-files-found: error
+  compare:
+    needs: render
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: windows-2022
+            target: windows-x64
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      TARGET: ${{ matrix.target }}
+      PYFCSTM_BENCH_COMMIT: ${{ inputs.source }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HansBug/pyfcstm
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: staged
+          path: staged
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: diagnostic
+          persist-credentials: false
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        if: runner.os == 'Windows'
+        with:
+          arch: x64
+      - name: Install the two repaired distributions
+        run: |
+          python -VV
+          python -m pip install -U pip packaging
+          python tools/build_compiled_wheels.py --target "$TARGET" --host-only \
+            --source staged/pyfcstm_native-*.tar.gz --model staged/model --output verified
+          cp staged/pyfcstm-*.whl verified/
+          python -m pip install --find-links verified "pyfcstm[compiled] @ $(python -c 'from pathlib import Path;print(next(Path("verified").glob("pyfcstm-*.whl")).resolve().as_uri())')"
+          python -m pip check
+      - name: Run every model and all direct controls on the same runner
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            tools=$(dirname "$(command -v cl.exe)")
+            export PATH="$tools:$PATH" DISTUTILS_USE_SDK=1 MSSdk=1
+          fi
+          python -I - <<'PY'
+          import os
+          import tempfile
+          from pathlib import Path
+          from pyfcstm.model import load_state_machine_from_text
+          from pyfcstm.simulate import CompiledSimulationFactory
+          text = """
+              param int gain = 2;
+              input int x;
+              output int y = 0;
+              state Root {
+                  [*] -> Run;
+                  state Run { during { y = x * gain; } }
+              }
+          """
+          model = load_state_machine_from_text(text)
+          assert os.name == "nt"
+          with tempfile.TemporaryDirectory() as root:
+              tmp_path = Path(root)
+              for depth in (0, 161, 175):
+                  folder = tmp_path / ("workspace " + "x" * max(1, depth - len(str(tmp_path))))
+                  for expected in ("miss", "disk"):
+                      with CompiledSimulationFactory(model, cache_dir=folder) as factory:
+                          info = factory.build_info
+                          length = len(str(info.library.path))
+                          print("load",depth,info.cache,length,info.library.compiler_id,info.library.origin,flush=True)
+                          if depth: assert length>260
+                          assert info.cache == expected
+                          with factory.create(input_source={"x": 3}) as rt:
+                              rt.cycle()
+                              assert rt.outputs["y"] == 6
+          PY
+          git apply --verbose - <<'PATCH'
+          diff --git a/benchmarks/simulation/run.py b/benchmarks/simulation/run.py
+          index 7c3e4739..a7bf06b1 100644
+          --- a/benchmarks/simulation/run.py
+          +++ b/benchmarks/simulation/run.py
+          @@ -36,11 +36,14 @@ def build_control(model, root, compiler, trace=False):
+                   StateMachineCodeRenderer(str(template)).render(model=model, output_dir=str(src))
+               suffix = ".exe" if os.name == "nt" else ""
+               cmake_bin = str(Path(cmake.CMAKE_BIN_DIR) / ("cmake" + suffix))
+          -    ninja_bin = str(Path(ninja.BIN_DIR) / ("ninja" + suffix))
+          +    ninja_bin = Path(ninja.BIN_DIR) / ("ninja" + suffix)
+          +    # FindPython3 forwards paths through a CMake macro. Backslashes in a
+          +    # Windows build path would become escape sequences on the second parse.
+               subprocess.run([cmake_bin, "-S", str(HERE), "-B", str(build), "-G", "Ninja",
+          -                    "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_MAKE_PROGRAM=" + ninja_bin,
+          -                    "-DCMAKE_C_COMPILER=" + str(compiler), "-DSOURCE=" + str(src),
+          -                    "-DPython3_EXECUTABLE=" + sys.executable,
+          +                    "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_MAKE_PROGRAM:FILEPATH=" + ninja_bin.as_posix(),
+          +                    "-DCMAKE_C_COMPILER:FILEPATH=" + Path(compiler).as_posix(),
+          +                    "-DSOURCE:PATH=" + src.absolute().as_posix(),
+          +                    "-DPython3_EXECUTABLE:FILEPATH=" + Path(sys.executable).as_posix(),
+                               "-DINCLUDE_TRACE=" + ("ON" if trace else "OFF")], check=True)
+               subprocess.run([cmake_bin, "--build", str(build)], check=True)
+               location = (build / "_control.txt").read_text("utf-8")
+          PATCH
+          mkdir -p sandbox/{benchmarks,test/fixtures/simulate_semantics}
+          cp -r benchmarks/simulation sandbox/benchmarks/
+          cp -r test/fixtures/simulate_semantics/cases sandbox/test/fixtures/simulate_semantics/
+          cp diagnostic/clock_probe.py sandbox/
+          cd sandbox
+          python clock_probe.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: clocks-${{ matrix.target }}
+          path: |
+            sandbox/dual/*.csv
+            sandbox/dual/environment.json
+          if-no-files-found: error
+          retention-days: 7

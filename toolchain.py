@@ -80,6 +80,9 @@ def arguments(spec):
         if any(any(c.isspace() for c in os.fspath(arg)) for arg in command[1:]):
             raise ValueError("Put fixed driver arguments with spaces in a toolchain file or wrapper.")
         result.append("-DCMAKE_C_COMPILER:STRING=" + tokens(command))
+        if os.name == "nt":
+            # Look for companion executables beside a custom compiler without changing Python's PATH.
+            result.append("-DCMAKE_PROGRAM_PATH:PATH=" + Path(command[0]).parent.as_posix())
     if spec.launcher:
         result.append("-DCMAKE_C_COMPILER_LAUNCHER:STRING=" + tokens(spec.launcher))
     if spec.compile_options:

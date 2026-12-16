@@ -32,6 +32,9 @@ jobs:
           set -eu
           mkdir -p "$RUNNER_TEMP/wheels" "$RUNNER_TEMP/results"
           python3 wheels.py "$LIBC" "$RUNNER_TEMP/wheels"
+          if [[ "$IMAGE" == python:3.7-* ]]; then
+            python3 -m pip download --no-deps --require-hashes --only-binary=:all: --python-version 37 -r metadata-py37.txt --dest "$RUNNER_TEMP/wheels"
+          fi
           docker pull "$IMAGE"
           docker image inspect --format '{{index .RepoDigests 0}} {{.Architecture}}' "$IMAGE" > "$RUNNER_TEMP/results/image.txt"
       - name: Compile and measure without networking, writable root or published ports

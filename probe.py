@@ -127,6 +127,12 @@ def probe(destination, label):
                                                 (HERE / "forward.py").as_posix(), marker.as_posix()),
                             compile_options=("-DFORWARD_MARKER=1",))
         attempt(rows, "launcher", root, spec, marker=marker, expected=preferred)
+    if os.name == "nt" and label == "default":
+        minimal = dict(os.environ, PATH=os.pathsep.join([os.environ["SystemRoot"],
+                       os.path.join(os.environ["SystemRoot"], "System32")]))
+        for var in ("CC", "CXX", "RC", "INCLUDE", "LIB", "LIBPATH", "CMAKE_TOOLCHAIN_FILE"):
+            minimal.pop(var, None)
+        attempt(rows, "minimal-path", root, "auto", env=minimal)
     report = destination / (label + ".json")
     report.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     required = {"auto", "system", "toolchain", "environment", "launcher", "clang-external",
